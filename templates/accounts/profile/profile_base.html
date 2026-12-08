@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Philosopher:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --rail-w: 0px; --ease: cubic-bezier(.22, .61, .36, 1); }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: "Jost", system-ui, sans-serif; }
+    </style>
+    <link rel="stylesheet" href="{% static 'css/profile-page.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}" />
+    <title>{% block title %}Profile{% endblock %} | Ocean View</title>
+  </head>
+  <body class="pf-page">
+    <main>{% block content %}{% endblock %}</main>
+
+    {# Log Out buttons (data-action="logout") submit this POST form #}
+    <form id="logout-form" method="post" action="{% url 'account_logout' %}" hidden>{% csrf_token %}</form>
+
+    <script src="{% static 'js/profile.js' %}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

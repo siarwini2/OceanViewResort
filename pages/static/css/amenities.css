@@ -1,0 +1,830 @@
+/* ==========================================================
+   Ocean View – Amenities & Policies
+   ========================================================== */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --sky: #4cb8ff;
+  --blue: #1e9be8;
+  --rail-w: 76px;
+  --rail-open: 300px;
+  --font-head: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-body: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  min-height: 100vh;
+  background: #0b1216;
+  font-family: var(--font-body);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================
+   SIDE NAV  – icons only, expands on hover
+   ========================================================== */
+.side-nav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(14, 18, 20, 0.55);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 4px 0 30px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  transition:
+    width 0.35s var(--ease),
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.side-nav:is(:hover, :focus-within, .is-open) {
+  width: var(--rail-open);
+  background: rgba(12, 14, 15, 0.8);
+  box-shadow: 12px 0 50px rgba(0, 0, 0, 0.45);
+}
+
+.side-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+  height: 88px;
+  padding: 0 18px;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.side-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 8px;
+  transition: transform 0.3s var(--ease);
+}
+.side-brand:hover .side-logo {
+  transform: scale(1.08);
+}
+
+.side-brand-text {
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.side-brand:focus-visible,
+.side-link:focus-visible {
+  outline: 3px solid rgba(76, 184, 255, 0.8);
+  outline-offset: -3px;
+}
+
+.side-links {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.25rem, 3.2vh, 1.5rem);
+  padding-top: clamp(1rem, 6vh, 3rem);
+}
+
+.side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 60px;
+  padding: 0 24px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.side-link svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s var(--ease);
+}
+
+.side-label {
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.side-brand-text,
+.side-label {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s var(--ease);
+}
+.side-nav:is(:hover, :focus-within, .is-open) .side-brand-text,
+.side-nav:is(:hover, :focus-within, .is-open) .side-label {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+.side-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sky);
+}
+.side-link:hover svg {
+  transform: scale(1.12);
+}
+
+.side-link.is-current {
+  color: var(--sky);
+}
+.side-link.is-current::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: var(--sky);
+}
+
+/* ==========================================================
+   PAGE + BACKGROUND
+   ========================================================== */
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* centers the cards */
+  overflow: hidden;
+  padding: clamp(1.5rem, 5vh, 3rem) clamp(1rem, 4vw, 4rem)
+    clamp(1.5rem, 5vh, 3rem) calc(var(--rail-w) + clamp(1.2rem, 4vw, 4rem));
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  z-index: -2;
+  background:
+    url("../img/amenities.jpg") center / cover no-repeat,
+    #1a1410;
+  filter: blur(3px) brightness(0.5) saturate(1.05);
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 10, 12, 0.7),
+    rgba(8, 10, 12, 0.3) 70%,
+    rgba(8, 10, 12, 0.45)
+  );
+}
+
+/* ==========================================================
+   GLASS PANEL
+   ========================================================== */
+.panel {
+  width: min(100%, 1020px);
+  padding: clamp(2rem, 4vw, 3.6rem);
+  background: rgba(10, 14, 18, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  animation: rise 0.6s var(--ease) both;
+}
+.panel[hidden] {
+  display: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.title {
+  position: relative;
+  padding-bottom: 1.1rem;
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+.title:focus {
+  outline: none;
+}
+
+.title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 420px);
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), rgba(30, 155, 232, 0.3));
+}
+
+.title-sm {
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  letter-spacing: 0.1em;
+}
+.title-sm::after {
+  width: min(100%, 300px);
+  height: 3px;
+}
+
+.lead {
+  max-width: 62ch;
+  margin-top: 1.8rem;
+  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: #eef4f7;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.2rem;
+}
+
+.pill {
+  padding: 0.95rem 2.2rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(30, 155, 232, 0.24);
+  border: 1px solid rgba(76, 184, 255, 0.6);
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.2s var(--ease),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.pill:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(30, 155, 232, 0.5);
+}
+.pill:active {
+  transform: scale(0.97);
+}
+.pill:focus-visible,
+.back-btn:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+
+.pill-sm {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.85rem;
+}
+
+.back-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  font: inherit;
+  font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.back-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease);
+}
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.back-btn:hover svg {
+  transform: translateX(-3px);
+}
+
+.panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.4rem;
+}
+
+/* ==========================================================
+   AMENITY TILES
+   ========================================================== */
+.amenity-grid {
+  --cols: 5;
+  --gap-x: clamp(0.8rem, 1.6vw, 1.6rem);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* keeps every row centered */
+  gap: clamp(1.4rem, 3vw, 2.2rem) var(--gap-x);
+  margin-top: 2.2rem;
+}
+
+.amenity {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap-x)) / var(--cols));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+  cursor: pointer;
+}
+.amenity:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.amenity-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 8vw, 96px);
+  aspect-ratio: 1;
+  color: var(--sky);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 16px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.3s var(--ease),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.amenity-icon svg {
+  width: 48%;
+  height: 48%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amenity:hover .amenity-icon {
+  transform: translateY(-6px);
+  background: rgba(76, 184, 255, 0.2);
+  border-color: rgba(76, 184, 255, 0.7);
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.4),
+    0 0 24px rgba(76, 184, 255, 0.35);
+}
+
+.amenity-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================
+   POLICIES
+   ========================================================== */
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.4rem;
+  margin-top: 2rem;
+}
+
+.policy {
+  padding: 1.3rem 1.5rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.25s var(--ease);
+}
+.policy:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(76, 184, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.policy h3 {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+.policy p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #eef4f7;
+}
+
+/* ==========================================================
+   FULL-SCREEN AMENITY PAGES (Spa & Wellness, Infinity Pool, ...)
+   ========================================================== */
+.detail {
+  position: fixed;
+  inset: 0;
+  z-index: 10; /* below the side nav (30) */
+  display: flex;
+  align-items: flex-end;
+  padding: 2rem clamp(1rem, 4vw, 4rem) clamp(5.5rem, 12vh, 7rem)
+    calc(var(--rail-w) + clamp(1.5rem, 4vw, 4rem));
+  background:
+    linear-gradient(180deg, rgba(5, 10, 14, 0) 38%, rgba(5, 10, 14, 0.82) 100%),
+    var(--photo) center / cover no-repeat,
+    #1a1410;
+  animation: fade 0.6s ease both;
+}
+.detail[hidden] {
+  display: none;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.detail-copy {
+  max-width: min(100%, 880px);
+}
+
+.detail-title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f6c98a; /* warm gold – change here */
+  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.6);
+}
+.detail-title:focus {
+  outline: none;
+}
+
+.detail-text {
+  max-width: 58ch;
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.8;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+/* "More amenities" page: three photo cards */
+.detail-more {
+  align-items: center;
+  background:
+    linear-gradient(90deg, rgba(8, 10, 12, 0.7), rgba(8, 10, 12, 0.35)),
+    var(--photo) center / cover no-repeat,
+    #1a1410;
+}
+.detail-more .detail-copy {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.photo-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.8rem);
+}
+.photo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: min(58vh, 460px);
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55)),
+    var(--photo) center / cover no-repeat,
+    #20303a;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s ease;
+}
+.photo-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, 0.55);
+}
+
+.pc-icon {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: var(--sky);
+  background: rgba(10, 14, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.pc-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.photo-caption {
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  background: rgba(10, 14, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* back / previous / next controls */
+.detail-nav {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1rem, 4vh, 2rem);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.detail-nav[hidden] {
+  display: none;
+}
+
+.dn-back,
+.dn-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #fff;
+  background: rgba(10, 14, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.dn-back {
+  padding: 0.7rem 1.1rem;
+  font: inherit;
+  font-weight: 500;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.dn-back svg {
+  width: 34px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease);
+}
+.dn-back:hover {
+  background: rgba(60, 120, 150, 0.8);
+}
+.dn-back:hover svg {
+  transform: translateX(-4px);
+}
+
+.dn-pager {
+  padding: 0.3rem;
+}
+.dn-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.dn-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dn-btn:hover {
+  background: rgba(30, 155, 232, 0.75);
+  transform: translateY(-1px);
+}
+.dn-count {
+  min-width: 3.6rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.dn-back:focus-visible,
+.dn-btn:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .photo-cards {
+    grid-template-columns: 1fr;
+  }
+  .photo-card {
+    height: 200px;
+  }
+  .detail-more {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding-top: 2rem;
+    padding-bottom: 7rem;
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+@media (max-width: 900px) {
+  .stage {
+    align-items: flex-start;
+    padding-top: 2rem;
+  }
+  .amenity-grid {
+    --cols: 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .policy-grid {
+    grid-template-columns: 1fr;
+  }
+  .amenity-grid {
+    --cols: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --rail-w: 64px;
+    --rail-open: 260px;
+  }
+  .side-link {
+    padding: 0 18px;
+  }
+  .side-brand {
+    padding: 0 12px;
+  }
+  .pill {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+  .panel-foot {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Back buttons: top-left of the card / page ---------- */
+.panel-top {
+  margin-bottom: 1.6rem;
+}
+.panel-foot {
+  justify-content: flex-end;
+} /* only "View policies/amenities" is left down here */
+
+.dn-back {
+  /* amenity pages: "All amenities" at the top-left */
+  position: fixed;
+  top: clamp(1.2rem, 5vh, 2.4rem);
+  left: calc(var(--rail-w) + clamp(1.2rem, 3vw, 2.5rem));
+}

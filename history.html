@@ -1,0 +1,79 @@
+{% extends "profile_base.html" %}
+
+{% block title %}History of Stay{% endblock %}
+
+{% block content %}
+    <section class="pf-card pf-card--tall" aria-labelledby="hs-title">
+      <h1 class="pf-heading" id="hs-title">History of Stay</h1>
+
+      <ul class="hs-grid">
+        {% for stay in stays %}
+        <li>
+          <button type="button" class="hs-card" data-suite="{{ stay.suite }}" data-date="{{ stay.date }}">
+            <span class="hs-suite">{{ stay.suite }}</span>
+            <span class="hs-date">{{ stay.date }}</span>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <a class="pf-btn pf-back" href="{% url 'profile' %}" aria-label="Back to Profile">
+        <svg viewBox="0 0 48 16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7"/></svg>
+      </a>
+    </section>
+
+    <!-- Request for stay details (opens when a stay is clicked) -->
+    <div class="hs-modal" id="hs-modal" hidden>
+      <div class="hs-dialog" role="dialog" aria-modal="true" aria-labelledby="hs-dialog-title">
+        <h2 class="hs-dialog-title" id="hs-dialog-title">Request for Stay Details</h2>
+        <div class="hs-pick">
+          <span class="hs-pick-suite" id="hs-pick-suite"></span>
+          <span class="hs-pick-date" id="hs-pick-date"></span>
+        </div>
+        <div class="hs-actions">
+          <button type="button" class="hs-btn hs-btn--cancel" id="hs-cancel">Cancel</button>
+          <button type="button" class="hs-btn hs-btn--submit" id="hs-submit">Submit</button>
+        </div>
+      </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    const modal   = document.getElementById('hs-modal');
+    const cancel  = document.getElementById('hs-cancel');
+    const submit  = document.getElementById('hs-submit');
+    let opener = null;
+
+    function openModal(card) {
+      opener = card;
+      document.getElementById('hs-pick-suite').textContent = card.dataset.suite;
+      document.getElementById('hs-pick-date').textContent  = card.dataset.date;
+      modal.hidden = false;
+      cancel.focus();
+    }
+
+    // Cancel and Submit both return to the History of Stay page.
+    function closeModal() {
+      modal.hidden = true;
+      if (opener) opener.focus();
+    }
+
+    document.querySelectorAll('.hs-card').forEach((card) => {
+      card.addEventListener('click', () => openModal(card));
+    });
+    cancel.addEventListener('click', closeModal);
+    submit.addEventListener('click', closeModal);          // sending the request comes later
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (modal.hidden) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') {                               // keep Tab inside the box
+        const first = cancel, last = submit;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  </script>
+{% endblock %}

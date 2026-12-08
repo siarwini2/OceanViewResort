@@ -1,0 +1,447 @@
+/* ==========================================================
+   Ocean View – Profile page
+   (side nav comes from welcome.css + profile.css, untouched)
+   ========================================================== */
+
+.pf-page {
+  --pf-blue: #1ea0ff;
+  --pf-gold: #f2c785;
+  --pf-font: "Philosopher", Georgia, "Times New Roman", serif;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    clamp(1rem, 4vh, 2.5rem)
+    clamp(1rem, 4vw, 3.5rem)
+    clamp(1rem, 4vh, 2.5rem)
+    calc(var(--rail-w) + clamp(1rem, 4vw, 3.5rem));
+}
+
+/* the (already darkened + blurred) photo */
+.pf-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("../img/profile-bg.jpg") center / cover no-repeat, #0b1c26;
+}
+
+/* ---------- glass card ---------- */
+.pf-card {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  padding: clamp(1.4rem, 3.6vw, 2.25rem) clamp(1.25rem, 3.6vw, 2.25rem) clamp(1.6rem, 3.6vw, 2.5rem);
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+          backdrop-filter: blur(18px) saturate(130%);
+  color: #fff;
+  font-family: var(--pf-font);
+  animation: pf-rise .7s var(--ease) both;
+}
+
+@keyframes pf-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- header: avatar, name, log out ---------- */
+.pf-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: clamp(1rem, 2.4vw, 1.4rem);
+  align-items: start;
+  margin-bottom: clamp(1.4rem, 3.4vh, 2rem);
+}
+
+.pf-avatar {
+  width: clamp(72px, 9vw, 100px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+}
+.pf-avatar svg { width: 68%; height: 68%; }
+
+.pf-title { padding-top: .35rem; min-width: 0; }
+
+.pf-name {
+  font-weight: 500;
+  font-size: clamp(1.25rem, 3.1vw, 2.3rem);
+  line-height: 1.2;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+  overflow-wrap: anywhere;
+}
+
+.pf-tier {
+  margin-top: .45rem;
+  font-weight: 500;
+  font-size: clamp(.78rem, 1.5vw, 1.05rem);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--pf-gold);
+}
+
+/* ---------- details + actions ---------- */
+.pf-body {
+  display: grid;
+  grid-template-columns: clamp(190px, 28vw, 241px) repeat(2, minmax(0, 195px));
+  justify-content: start;
+  grid-auto-rows: auto;
+  column-gap: clamp(.8rem, 3.5vw, 2.75rem);
+  row-gap: clamp(.9rem, 2.4vh, 1.35rem);
+  align-items: start;
+}
+
+/* left column: 4 stacked fields */
+.pf-last   { grid-column: 1; grid-row: 1; }
+.pf-first  { grid-column: 1; grid-row: 2; }
+.pf-middle { grid-column: 1; grid-row: 3; }
+.pf-phone  { grid-column: 1; grid-row: 4; }
+
+/* right column: email + points, then the 2x2 buttons */
+.pf-email  { grid-column: 2 / 4; grid-row: 1; }
+.pf-points { grid-column: 2 / 4; grid-row: 2; }
+
+.pf-act-history { grid-column: 2; grid-row: 3; }
+.pf-act-reset   { grid-column: 3; grid-row: 3; }
+.pf-act-edit    { grid-column: 2; grid-row: 4; }
+.pf-act-book    { grid-column: 3; grid-row: 4; }
+
+.pf-field { display: flex; flex-direction: column; min-width: 0; }
+
+.pf-field dd {
+  order: 1;
+  font-weight: 500;
+  font-size: clamp(1.15rem, 2.5vw, 1.85rem);
+  line-height: 1.15;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+  overflow-wrap: anywhere;
+}
+
+.pf-field dt,
+.pf-field .pf-label {
+  order: 2;
+  margin-top: .3rem;
+  font-weight: 600;
+  font-size: clamp(.62rem, 1.1vw, .78rem);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--pf-blue);
+}
+
+
+/* small "Profile updated" note under the membership line */
+.pf-note {
+  margin-top: .45rem;
+  font-weight: 600;
+  font-size: clamp(.68rem, 1.2vw, .82rem);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #8ee6b0;
+}
+
+/* ---------- buttons ---------- */
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: .55rem 1rem;
+  font-family: var(--pf-font);
+  font-weight: 700;
+  font-size: clamp(.72rem, 1.25vw, .9rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #06121a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .18);
+  background: linear-gradient(180deg, rgba(88, 168, 220, .62), rgba(38, 112, 165, .62));
+  border: 1px solid rgba(150, 210, 250, .6);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+  cursor: pointer;
+  transition: transform .18s var(--ease), filter .18s ease, box-shadow .18s ease;
+}
+.pf-btn:hover  { transform: translateY(-2px); filter: brightness(1.18); box-shadow: 0 8px 18px rgba(0, 0, 0, .32); }
+.pf-btn:active { transform: translateY(0) scale(.98); filter: brightness(.95); }
+.pf-btn:focus-visible { outline: 3px solid rgba(76, 184, 255, .9); outline-offset: 2px; }
+
+.pf-btn--logout {
+  min-height: 36px;
+  padding: .4rem 1.1rem;
+  background: linear-gradient(180deg, rgba(200, 76, 64, .7), rgba(150, 44, 38, .7));
+  border-color: rgba(255, 140, 128, .55);
+}
+
+.pf-back {
+  position: absolute;
+  right: clamp(1.25rem, 3.6vw, 2.25rem);
+  bottom: clamp(1.25rem, 3.6vw, 2rem);
+  width: 64px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 4px;
+}
+.pf-back svg {
+  width: 40px; height: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==========================================================
+   Shared by the History / Reset pages
+   ========================================================== */
+.pf-card--tall { min-height: clamp(380px, 80svh, 470px); }
+
+.pf-heading {
+  font-weight: 500;
+  font-size: clamp(1.3rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
+.pf-heading--center { text-align: center; margin-top: clamp(1rem, 7vh, 3.4rem); }
+
+/* ==========================================================
+   History of Stay
+   ========================================================== */
+.hs-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 192px));
+  gap: clamp(1rem, 2.6vw, 2.1rem);
+  margin-top: clamp(1.2rem, 3.6vh, 2rem);
+}
+
+.hs-card {
+  width: 100%;
+  min-height: 137px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem .8rem 1rem;
+  font-family: var(--pf-font);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  color: #050b10;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .35);
+  background: linear-gradient(180deg, #2ba5e6 0%, #1580bd 100%);
+  border: 1px solid rgba(160, 220, 255, .35);
+  border-radius: 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+  cursor: pointer;
+  transition: transform .18s var(--ease), filter .18s ease, box-shadow .18s ease;
+}
+.hs-card:hover  { transform: translateY(-3px); filter: brightness(1.12); box-shadow: 0 12px 22px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.hs-card:active { transform: translateY(0) scale(.98); }
+.hs-card:focus-visible { outline: 3px solid rgba(255, 255, 255, .9); outline-offset: 3px; }
+
+.hs-suite { text-wrap: balance; font-size: clamp(.85rem, 1.5vw, 1.05rem); line-height: 1.3; letter-spacing: .11em; }
+.hs-date  { font-size: clamp(1rem, 1.9vw, 1.3rem); letter-spacing: .12em; }
+
+/* ---------- request for stay details (pop-up) ---------- */
+.hs-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem 1rem 1rem calc(var(--rail-w) + 1rem);
+  background: rgba(0, 0, 0, .28);
+}
+.hs-modal[hidden] { display: none; }
+
+.hs-dialog {
+  width: min(432px, 100%);
+  padding: clamp(1rem, 3vw, 1.35rem) clamp(1rem, 3vw, 1.35rem) clamp(1.1rem, 3vw, 1.5rem);
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  color: #050b10;
+  font-family: var(--pf-font);
+  animation: pf-pop .22s var(--ease) both;
+}
+@keyframes pf-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.hs-dialog-title {
+  margin-bottom: 1rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(1.2rem, 4.4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.hs-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .7rem .8rem;
+  background: #5ec3ff;
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .22);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .3);
+}
+.hs-pick-suite { text-wrap: balance; max-width: 10.5rem; font-size: clamp(.8rem, 2.6vw, .98rem); line-height: 1.3; letter-spacing: .12em; }
+.hs-pick-date  { font-size: clamp(.95rem, 3vw, 1.2rem); letter-spacing: .1em; }
+
+.hs-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.1rem 1.1rem 0;
+}
+
+.hs-btn {
+  padding: .55rem 1.5rem;
+  font-family: var(--pf-font);
+  font-weight: 700;
+  font-size: .85rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #050b10;
+  border: 1px solid rgba(0, 0, 0, .1);
+  border-radius: 7px;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, .28);
+  cursor: pointer;
+  transition: transform .18s var(--ease), filter .18s ease;
+}
+.hs-btn:hover  { transform: translateY(-2px); filter: brightness(1.08); }
+.hs-btn:active { transform: translateY(0) scale(.97); }
+.hs-btn:focus-visible { outline: 3px solid #1e9be8; outline-offset: 2px; }
+.hs-btn--cancel { background: #ff7373; }
+.hs-btn--submit { background: #0fb85b; }
+
+/* ==========================================================
+   Edit Profile  (email + phone become editable, highlighted boxes)
+   ========================================================== */
+.pf-input {
+  display: block;
+  width: calc(100% + 1rem);
+  margin-left: -.5rem;
+  padding: .12rem .5rem;
+  font-family: var(--pf-font);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 2.5vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: .06em;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+  background: rgba(255, 255, 255, .3);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 8px;
+  outline: none;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.pf-input--email { width: min(calc(100% + 1rem), 23rem); }
+.pf-input:hover { background: rgba(255, 255, 255, .36); }
+.pf-input:focus { background: rgba(255, 255, 255, .4); border-color: #fff; box-shadow: 0 0 0 3px rgba(76, 184, 255, .55); }
+.pf-input[aria-invalid="true"] { border-color: #ff9a8f; box-shadow: 0 0 0 3px rgba(255, 120, 105, .4); }
+
+.pf-error {
+  order: 3;
+  margin-top: .35rem;
+  font-family: var(--pf-font);
+  font-weight: 600;
+  font-size: clamp(.62rem, 1.1vw, .76rem);
+  letter-spacing: .06em;
+  line-height: 1.4;
+  color: #ffb4ab;
+}
+
+/* ==========================================================
+   Reset Password  (layout only)
+   ========================================================== */
+.rp-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 299px));
+  justify-content: center;
+  column-gap: clamp(1.5rem, 10vw, 126px);
+  row-gap: clamp(1.4rem, 5vh, 3rem);
+  margin-top: clamp(2rem, 8vh, 4.4rem);
+}
+.rp-field { display: flex; flex-direction: column; min-width: 0; }
+.rp-input { width: 100%; margin-left: 0; min-height: 57px; border-radius: 10px; }
+.rp-label {
+  margin-top: .55rem;
+  font-weight: 700;
+  font-size: clamp(.7rem, 1.3vw, .9rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+.rp-confirm {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 143px;
+  min-height: 35px;
+  background: linear-gradient(180deg, #1f93d8, #1478b8);
+  border-color: rgba(140, 205, 250, .55);
+}
+
+/* ==========================================================
+   Phone / small tablet
+   ========================================================== */
+/* narrower than the mockup: arrow drops below the buttons instead of floating over them */
+@media (max-width: 999px) {
+  .pf-back { position: static; margin: 1.4rem 0 0 auto; display: flex; }
+}
+
+@media (max-width: 760px) {
+  .pf-body { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+
+  .pf-last   { grid-column: 1; grid-row: 1; }
+  .pf-first  { grid-column: 2; grid-row: 1; }
+  .pf-middle { grid-column: 1; grid-row: 2; }
+  .pf-phone  { grid-column: 2; grid-row: 2; }
+  .pf-email  { grid-column: 1 / -1; grid-row: 3; }
+  .pf-points { grid-column: 1 / -1; grid-row: 4; }
+
+  .pf-act-history { grid-column: 1; grid-row: 5; }
+  .pf-act-reset   { grid-column: 2; grid-row: 5; }
+  .pf-act-edit    { grid-column: 1; grid-row: 6; }
+  .pf-act-book    { grid-column: 2; grid-row: 6; }
+}
+
+@media (max-width: 640px) {
+  .rp-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .pf-head { grid-template-columns: auto minmax(0, 1fr); row-gap: .9rem; }
+  .pf-btn--logout { grid-column: 1 / -1; justify-self: start; }
+  .pf-name { letter-spacing: .08em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-card, .hs-dialog { animation: none; }
+}

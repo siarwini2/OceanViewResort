@@ -8,11 +8,11 @@
   {% if user.is_authenticated %}
     <p>
       Logged in as <strong>{{ user.username }}</strong> ({{ user.get_role_display }})
-      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
-        {% csrf_token %}
-        <button type="submit">Log out</button>
-      </form>
     </p>
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button type="submit">Log out</button>
+    </form>
   {% else %}
     <p>Not logged in</p>
   {% endif %}

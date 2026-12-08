@@ -1,0 +1,8 @@
+Mga need i-install para gumana yung google and facebook
+pip install django-allauth
+pip install "pyjwt[crypto]"
+password: ebwkkuderwcrepdg
+
+Note:
+Make sure na i enable niyo siya sa admin
+

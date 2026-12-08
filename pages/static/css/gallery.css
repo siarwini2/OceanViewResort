@@ -1,0 +1,364 @@
+/* ==========================================================
+   Ocean View – Gallery page
+   ========================================================== */
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --sky: #4cb8ff;
+  --blue: #1e9be8;
+  --rail-w: 76px;       /* collapsed side nav (icons only) */
+  --rail-open: 300px;   /* expanded side nav (icons + labels) */
+  --font-body: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* font of the welcome text – alternatives: "Cormorant Garamond", "Playfair Display", "Marcellus" */
+  --font-welcome: "Cinzel", Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(.22, .8, .25, 1);
+}
+
+html { font-size: 16px; }
+
+body {
+  min-height: 100vh;
+  background: #0b1216;
+  font-family: var(--font-body);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================
+   SIDE NAV  – collapsed = icons only, hover = full labels
+   ========================================================== */
+.side-nav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(14, 18, 20, .55);
+  border-right: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 4px 0 30px rgba(0, 0, 0, .25);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+          backdrop-filter: blur(20px) saturate(140%);
+  transition: width .35s var(--ease), background .3s ease, box-shadow .3s ease;
+}
+
+.side-nav:is(:hover, :focus-within, .is-open) {
+  width: var(--rail-open);
+  background: rgba(12, 14, 15, .8);
+  box-shadow: 12px 0 50px rgba(0, 0, 0, .45);
+}
+
+/* logo + name */
+.side-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+  height: 88px;
+  padding: 0 18px;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .28);
+}
+
+.side-logo {
+  flex: none;
+  width: 40px; height: 40px;
+  object-fit: contain;
+  border-radius: 8px;
+  transition: transform .3s var(--ease);
+}
+.side-brand:hover .side-logo { transform: scale(1.08); }
+
+.side-brand-text {
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.side-brand:focus-visible,
+.side-link:focus-visible { outline: 3px solid rgba(76, 184, 255, .8); outline-offset: -3px; }
+
+/* links */
+.side-links {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.25rem, 3.2vh, 1.5rem);
+  padding-top: clamp(1rem, 6vh, 3rem);
+}
+
+.side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 60px;
+  padding: 0 24px;   /* keeps icons fixed in place while the bar expands */
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+
+.side-link svg {
+  flex: none;
+  width: 28px; height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s var(--ease);
+}
+
+.side-label {
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+/* labels fade in only when the rail is expanded */
+.side-brand-text,
+.side-label {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity .2s ease, transform .3s var(--ease);
+}
+.side-nav:is(:hover, :focus-within, .is-open) .side-brand-text,
+.side-nav:is(:hover, :focus-within, .is-open) .side-label {
+  opacity: 1;
+  transform: none;
+  transition-delay: .1s;
+}
+
+.side-link:hover {
+  background: rgba(255, 255, 255, .08);
+  color: var(--sky);
+}
+.side-link:hover svg { transform: scale(1.12); }
+
+/* current page */
+.side-link.is-current { color: var(--sky); }
+.side-link.is-current::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  width: 3px; height: 36px;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: var(--sky);
+}
+
+/* pages that don't exist yet */
+.side-link.is-muted { color: rgba(255, 255, 255, .6); }
+.side-link.is-muted:hover { color: #fff; }
+
+
+
+html { scroll-behavior: smooth; }
+
+/* ==========================================================
+   PAGE 1 – HERO
+   ========================================================== */
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 2rem clamp(1rem, 4vw, 4rem) clamp(4.5rem, 12vh, 7rem) calc(var(--rail-w) + clamp(1.5rem, 4vw, 4rem));
+  background: url("../img/gallery.jpg") center / cover no-repeat, #12303f;
+}
+/* dark fade behind the title – make it stronger/lighter by changing .88 */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(5, 10, 14, .15) 0%, rgba(5, 10, 14, 0) 35%, rgba(5, 10, 14, .88) 100%);
+}
+
+.hero-title {
+  font-family: var(--font-welcome);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+  line-height: 1.05;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #f6c98a;
+  text-shadow: 0 3px 22px rgba(0, 0, 0, .65);
+}
+.hero-sub {
+  margin-top: .9rem;
+  font-weight: 500;
+  font-size: clamp(.95rem, 1.3vw, 1.15rem);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .75);
+}
+
+.scroll-hint {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(1.5rem, 5vh, 2.5rem);
+  display: grid; place-items: center;
+  width: 54px; height: 54px;
+  color: #fff;
+  background: rgba(10, 18, 24, .55);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
+  text-decoration: none;
+  transition: background .2s ease, transform .2s var(--ease);
+}
+.scroll-hint svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: nudge 2s ease-in-out infinite; }
+.scroll-hint:hover { background: rgba(60, 120, 150, .8); transform: translateY(-2px); }
+.scroll-hint:focus-visible { outline: 3px solid rgba(76, 184, 255, .8); outline-offset: 3px; }
+@keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+
+/* ==========================================================
+   PAGE 2 – DRIFTING PHOTO COLUMNS
+   ========================================================== */
+.collage {
+  height: 100vh;
+  height: 100svh;
+  padding: 14px 14px 0 calc(var(--rail-w) + 14px);
+  overflow: hidden;
+  background: #0b1216;
+}
+.columns {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.column { overflow: hidden; }
+
+/* Each column slides slowly and loops forever. Odd columns go up, even go down.
+   Change the seconds to make it faster (smaller) or slower (bigger). */
+.track {
+  --speed: 70s;
+  animation: drift-up var(--speed) linear infinite;
+  will-change: transform;
+}
+.column:nth-child(even) .track { animation-name: drift-down; }
+.column:nth-child(1) .track { --speed: 80s; }
+.column:nth-child(2) .track { --speed: 65s; }
+.column:nth-child(3) .track { --speed: 90s; }
+.column:nth-child(4) .track { --speed: 72s; }
+.column:hover .track { animation-play-state: paused; }   /* hover = stop, so a photo can be looked at */
+
+@keyframes drift-up   { from { transform: translateY(0); }    to { transform: translateY(-50%); } }
+@keyframes drift-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+.photo {
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 10px;
+  background: #12303f;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+  cursor: zoom-in;
+}
+.photo.tall   { aspect-ratio: 3 / 4; }
+.photo.square { aspect-ratio: 1 / 1; }
+.photo.wide   { aspect-ratio: 4 / 3; }
+.photo img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .7s var(--ease), filter .4s ease;
+}
+.photo:hover img { transform: scale(1.06); filter: brightness(1.08); }
+.photo:focus-visible { outline: 3px solid rgba(76, 184, 255, .85); outline-offset: 2px; }
+
+/* ==========================================================
+   PHOTO VIEWER (click a photo)
+   ========================================================== */
+.viewer {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  padding: 2rem;
+  background: rgba(4, 8, 11, .88);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  animation: fade .25s ease both;
+}
+.viewer[hidden] { display: none; }
+.viewer img { max-width: min(92vw, 1400px); max-height: 86vh; border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.viewer-close {
+  position: absolute; top: 1.2rem; right: 1.2rem;
+  display: grid; place-items: center;
+  width: 46px; height: 46px;
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.viewer-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.viewer-close:hover { background: rgba(30, 155, 232, .8); }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* back button – top-left, clear of the cards */
+.back-btn {
+  position: fixed;
+  top: clamp(1.2rem, 4vh, 2rem);
+  left: calc(var(--rail-w) + clamp(1.2rem, 4vw, 4rem));
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .7rem 1.2rem;
+  font-weight: 500;
+  font-size: .9rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+  background: rgba(10, 18, 24, .55);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
+  transition: background .2s ease, transform .2s var(--ease);
+}
+.back-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
+.back-btn:hover { background: rgba(60, 120, 150, .8); }
+.back-btn:hover svg { transform: translateX(-3px); }
+.back-btn:focus-visible { outline: 3px solid rgba(76, 184, 255, .8); outline-offset: 3px; }
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+@media (max-width: 900px) {
+  .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .column:nth-child(4) { display: none; }
+}
+@media (max-width: 600px) {
+  :root { --rail-w: 64px; --rail-open: 260px; }
+  .side-link { padding: 0 18px; }
+  .side-brand { padding: 0 12px; }
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .column:nth-child(3) { display: none; }
+  .collage { padding: 10px 10px 0 calc(var(--rail-w) + 10px); }
+  .scroll-hint { display: none; }
+}
+/* people who turn animations off: columns can be scrolled by hand instead */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .track { animation: none !important; }
+  .column { overflow-y: auto; }
+}

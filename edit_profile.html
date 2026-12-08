@@ -1,0 +1,72 @@
+{% extends "profile_base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+    <section class="pf-card" aria-label="Edit profile">
+
+      <header class="pf-head">
+        <div class="pf-avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M32 8c-7 0-11 5.4-11 12.2 0 5 2.2 8.6 4.6 11.2 1 1.1.4 2.5-.9 3.1C19 36.6 12 38.6 11 47c-.3 2.5 1.1 4.4 3.6 5.1 3.6 1 9 1.9 17.4 1.9s13.8-.9 17.4-1.9c2.5-.7 3.9-2.6 3.6-5.1-1-8.4-8-10.4-13.7-12.5-1.3-.6-1.9-2-.9-3.1 2.4-2.6 4.6-6.2 4.6-11.2C43 13.4 39 8 32 8Z"
+                  fill="#bfe6ff" stroke="#0a0f14" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="pf-title">
+          <h1 class="pf-name">{{ member.display_name }}</h1>
+          <p class="pf-tier">{{ member.membership }} Membership</p>
+        </div>
+
+        <button type="button" class="pf-btn pf-btn--logout" data-action="logout">Log Out</button>
+      </header>
+
+      <form class="pf-body" method="post" action="{% url 'profile_edit' %}" novalidate>
+        {% csrf_token %}
+
+        <dl class="pf-field pf-last">
+          <dd>{{ member.last_name }}</dd>
+          <dt>Last Name</dt>
+        </dl>
+        <dl class="pf-field pf-first">
+          <dd>{{ member.first_name }}</dd>
+          <dt>First Name</dt>
+        </dl>
+        <dl class="pf-field pf-middle">
+          <dd>{{ member.middle_name }}</dd>
+          <dt>Middle Name</dt>
+        </dl>
+
+        <!-- Only email and phone can be changed -->
+        <div class="pf-field pf-phone">
+          <input class="pf-input" type="tel" id="phone" name="phone" value="{{ values.phone }}"
+                 inputmode="tel" autocomplete="tel" maxlength="13" required
+                 {% if errors.phone %}aria-invalid="true" aria-describedby="phone-error"{% endif %} />
+          <label class="pf-label" for="phone">Phone Number</label>
+          {% if errors.phone %}<p class="pf-error" id="phone-error" role="alert">{{ errors.phone }}</p>{% endif %}
+        </div>
+
+        <div class="pf-field pf-email">
+          <input class="pf-input pf-input--email" type="email" id="email" name="email" value="{{ values.email }}"
+                 autocomplete="email" maxlength="254" required
+                 {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} />
+          <label class="pf-label" for="email">Email</label>
+          {% if errors.email %}<p class="pf-error" id="email-error" role="alert">{{ errors.email }}</p>{% endif %}
+        </div>
+
+        <dl class="pf-field pf-points">
+          <dd>{{ member.points }}</dd>
+          <dt>Points</dt>
+        </dl>
+
+        <a class="pf-btn pf-act pf-act-history" href="{% url 'profile_history' %}">History of Stay</a>
+        <a class="pf-btn pf-act pf-act-reset"   href="{% url 'profile_reset_password' %}">Reset Password</a>
+        <button type="submit" class="pf-btn pf-act pf-act-edit">Save Changes</button>
+        <button type="button" class="pf-btn pf-act pf-act-book" data-action="book-room">Book a Room</button>
+      </form>
+
+      <a class="pf-btn pf-back" href="{% url 'profile' %}" aria-label="Back to Profile">
+        <svg viewBox="0 0 48 16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7"/></svg>
+      </a>
+    </section>
+{% endblock %}

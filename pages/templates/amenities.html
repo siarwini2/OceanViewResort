@@ -1,0 +1,612 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Amenities and policies at Ocean View Resort and Beach – Batangas"
+    />
+    <title>Amenities &amp; Policies | Ocean View</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Jost:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/amenities.css' %}?v=5" />
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=1" />
+  </head>
+  <body>
+    <!-- Side nav: icons only until the mouse is on it, then it expands -->
+    <nav class="side-nav" id="side-nav" aria-label="Main navigation">
+      <a
+        class="side-brand"
+        href="{% url 'pages:home' %}"
+        aria-label="Ocean View main page"
+      >
+        <img class="side-logo" src="{% static 'img/logo-ov.jpg' %}" alt="" />
+        <span class="side-brand-text">Ocean View</span>
+      </a>
+
+      <div class="side-links">
+        <a class="side-link" href="{% url 'pages:welcome' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11.5 12 4l9 7.5" />
+            <path d="M5.5 10v9.5h13V10" />
+            <path d="M10 19.5v-5h4v5" />
+          </svg>
+          <span class="side-label">Home</span>
+        </a>
+        <a class="side-link" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 18V8" />
+            <path d="M3 14h18v4" />
+            <path d="M21 14v-2a3 3 0 0 0-3-3h-7v5" />
+            <circle cx="7" cy="11" r="1.6" />
+          </svg>
+          <span class="side-label">Room &amp; Suites</span>
+        </a>
+        <a
+          class="side-link is-current"
+          href="{% url 'pages:amenities' %}"
+          aria-current="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.5c3 2.8 4 6.2 0 12-4-5.8-3-9.2 0-12Z" />
+            <path d="M11 16C6.5 16 3.5 13 4 8.5 8.5 9 11.5 11.5 11 16Z" />
+            <path d="M13 16c4.5 0 7.5-3 7-7.5C15.5 9 12.5 11.5 13 16Z" />
+            <path d="M5 19.5c4.6 2.4 9.4 2.4 14 0" />
+          </svg>
+          <span class="side-label">Amenities</span>
+        </a>
+        <a class="side-link" href="{% url 'pages:special_rates' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8L12 3.5Z"
+            />
+          </svg>
+          <span class="side-label">Special Rates</span>
+        </a>
+        <a class="side-link" href="{% url 'pages:location' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11Z"
+            />
+            <circle cx="12" cy="10" r="2.4" />
+          </svg>
+          <span class="side-label">Location</span>
+        </a>
+        <a class="side-link" href="{% url 'pages:gallery' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="m4 17 5-4.5 3.5 3 3-2.5L20 17" />
+          </svg>
+          <span class="side-label">Gallery</span>
+        </a>
+      </div>
+
+      <!-- Profile: bottom of the side nav -->
+      <a class="side-link side-profile" href="{% url 'accounts:profile' %}" aria-label="Profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="10" r="3" />
+          <path d="M6.2 18.2c1.4-2.3 3.4-3.2 5.8-3.2s4.4.9 5.8 3.2" />
+        </svg>
+        <span class="side-label">Profile</span>
+      </a>
+    </nav>
+
+    <main class="stage">
+      <!-- ================= 1. INTRO ================= -->
+      <section
+        class="panel"
+        id="panel-intro"
+        data-panel="intro"
+        aria-labelledby="intro-title"
+      >
+        <div class="panel-top">
+          <a class="back-btn" href="{% url 'pages:welcome' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5" />
+              <path d="m11 6-6 6 6 6" />
+            </svg>
+            Back
+          </a>
+        </div>
+        <h1 class="title" id="intro-title">Amenities &amp; Policies</h1>
+
+        <p class="lead">
+          Make the most of your stay at Ocean View Resort Batangas with our
+          thoughtfully curated amenities. Enjoy our infinity pool, fully
+          equipped fitness center, and relaxing spa designed for ultimate
+          comfort. Experience seamless luxury with exceptional services, all set
+          against a breathtaking ocean backdrop.
+        </p>
+
+        <div class="pill-row">
+          <button type="button" class="pill" data-show="amenities">
+            Amenities
+          </button>
+          <button type="button" class="pill" data-show="policies">
+            Policies
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 2. RESORT AMENITIES ================= -->
+      <section
+        class="panel"
+        id="panel-amenities"
+        data-panel="amenities"
+        aria-labelledby="amenities-title"
+        hidden
+      >
+        <div class="panel-top">
+          <button type="button" class="back-btn" data-show="intro">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5" />
+              <path d="m11 6-6 6 6 6" />
+            </svg>
+            Back
+          </button>
+        </div>
+        <h2 class="title title-sm" id="amenities-title">Resort Amenities</h2>
+
+        <ul class="amenity-grid">
+          <li
+            class="amenity"
+            data-show="infinity-pool"
+            role="button"
+            tabindex="0"
+          >
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14V6.500a2.500 2.500 0 0 1 5 0" />
+                <path d="M14 14V7" />
+                <path d="M9 10h5" />
+                <path
+                  d="M2.500 17c1.500 1.200 3 1.200 4.500 0s3-1.200 4.500 0 3 1.200 4.500 0 3-1.200 4.500 0"
+                />
+                <path
+                  d="M2.500 21c1.500 1.200 3 1.200 4.500 0s3-1.200 4.500 0 3 1.200 4.500 0 3-1.200 4.500 0"
+                />
+              </svg>
+            </span>
+            <span class="amenity-name">Infinity Pool</span>
+          </li>
+          <li
+            class="amenity"
+            data-show="beach-front"
+            role="button"
+            tabindex="0"
+          >
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 11a9 9 0 0 1 18 0Z" />
+                <path d="M12 11v7" />
+                <path
+                  d="M2.500 21c1.500-1.200 3-1.200 4.500 0s3 1.200 4.500 0 3-1.200 4.500 0 3 1.200 4.500 0"
+                />
+              </svg>
+            </span>
+            <span class="amenity-name">Beach Front</span>
+          </li>
+          <li class="amenity" data-show="more" role="button" tabindex="0">
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.500 9a14 14 0 0 1 19 0" />
+                <path d="M5.500 12.500a9.500 9.500 0 0 1 13 0" />
+                <path d="M8.700 15.700a5 5 0 0 1 6.600 0" />
+                <circle cx="12" cy="19" r="1" />
+              </svg>
+            </span>
+            <span class="amenity-name">Free Wi-Fi</span>
+          </li>
+          <li
+            class="amenity"
+            data-show="beach-dining"
+            role="button"
+            tabindex="0"
+          >
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h14l-7 9-7-9Z" />
+                <path d="M12 13v7" />
+                <path d="M8 20h8" />
+                <path d="M7.500 7h9" />
+              </svg>
+            </span>
+            <span class="amenity-name">Beach Dining</span>
+          </li>
+          <li class="amenity" data-show="spa" role="button" tabindex="0">
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 20c-4 0-7-2.5-7-6 3 0 5.2 1.2 7 3.4C13.8 15.2 16 14 19 14c0 3.5-3 6-7 6Z"
+                />
+                <path d="M12 17.4C9.5 15 9.5 9 12 4c2.5 5 2.5 11 0 13.4Z" />
+              </svg>
+            </span>
+            <span class="amenity-name">Spa &amp; Wellness</span>
+          </li>
+
+          <li
+            class="amenity"
+            data-show="gym-fitness"
+            role="button"
+            tabindex="0"
+          >
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.500 6.500v11" />
+                <path d="M17.500 6.500v11" />
+                <path d="M3.500 9v6" />
+                <path d="M20.500 9v6" />
+                <path d="M6.500 12h11" />
+              </svg>
+            </span>
+            <span class="amenity-name">Gym &amp; Fitness</span>
+          </li>
+          <li class="amenity" data-show="more" role="button" tabindex="0">
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+                <path d="M9.500 17V7.500H13a2.750 2.750 0 0 1 0 5.500H9.500" />
+              </svg>
+            </span>
+            <span class="amenity-name">Free Parking</span>
+          </li>
+          <li
+            class="amenity"
+            data-show="function-hall"
+            role="button"
+            tabindex="0"
+          >
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9 12 4l9 5" />
+                <path d="M5 9v9" />
+                <path d="M9.500 9v9" />
+                <path d="M14.500 9v9" />
+                <path d="M19 9v9" />
+                <path d="M3 20.500h18" />
+              </svg>
+            </span>
+            <span class="amenity-name">Function Halls</span>
+          </li>
+          <li
+            class="amenity"
+            data-show="executive-lounge"
+            role="button"
+            tabindex="0"
+          >
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+                <path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3Z" />
+                <path d="M6 17v2" />
+                <path d="M18 17v2" />
+              </svg>
+            </span>
+            <span class="amenity-name">Executive Lounge</span>
+          </li>
+          <li class="amenity" data-show="more" role="button" tabindex="0">
+            <span class="amenity-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5.500 17a6.500 6.500 0 0 1 13 0" />
+                <path d="M4 17h16" />
+                <path d="M12 7.500V6" />
+                <path d="M10 6h4" />
+                <path d="M3 20.500h18" />
+              </svg>
+            </span>
+            <span class="amenity-name">Concierge</span>
+          </li>
+        </ul>
+
+        <div class="panel-foot">
+          <button type="button" class="pill pill-sm" data-show="policies">
+            View policies
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 3. POLICIES ================= -->
+      {# SAMPLE TEXT below – replace it with your resort's real policies. #}
+      <section
+        class="panel"
+        id="panel-policies"
+        data-panel="policies"
+        aria-labelledby="policies-title"
+        hidden
+      >
+        <div class="panel-top">
+          <button type="button" class="back-btn" data-show="intro">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5" />
+              <path d="m11 6-6 6 6 6" />
+            </svg>
+            Back
+          </button>
+        </div>
+        <h2 class="title title-sm" id="policies-title">Resort Policies</h2>
+
+        <div class="policy-grid">
+          <article class="policy">
+            <h3>Check-in &amp; Check-out</h3>
+            <p>
+              Check-in starts at 2:00 PM and check-out is until 12:00 PM. Early
+              check-in and late check-out are subject to availability.
+            </p>
+          </article>
+          <article class="policy">
+            <h3>Cancellation</h3>
+            <p>
+              Free cancellation up to 72 hours before arrival. Later
+              cancellations and no-shows may be charged the first night.
+            </p>
+          </article>
+          <article class="policy">
+            <h3>Children</h3>
+            <p>
+              Children are welcome. Please let us know the number and ages of
+              children when you book.
+            </p>
+          </article>
+          <article class="policy">
+            <h3>Pets</h3>
+            <p>
+              Pets are not allowed inside the rooms, dining areas or pool area.
+            </p>
+          </article>
+          <article class="policy">
+            <h3>Smoking</h3>
+            <p>
+              Smoking is allowed only in the designated outdoor areas of the
+              resort.
+            </p>
+          </article>
+          <article class="policy">
+            <h3>Payment &amp; ID</h3>
+            <p>
+              A valid government ID and a payment method are required at
+              check-in.
+            </p>
+          </article>
+        </div>
+
+        <div class="panel-foot">
+          <button type="button" class="pill pill-sm" data-show="amenities">
+            View amenities
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 4. ONE FULL-SCREEN PAGE PER AMENITY ================= -->
+      {# SAMPLE TEXT below – replace it with your resort's real descriptions. #}
+      <section
+        class="detail"
+        data-panel="infinity-pool"
+        aria-labelledby="d-infinity-pool"
+        hidden
+        style="--photo: url('{% static 'img/pool.jpg' %}')"
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-infinity-pool">Infinity Pool</h2>
+          <p class="detail-text">
+            Swim where the water meets the horizon. Our infinity pool looks out
+            to the Batangas sea, with loungers for long, lazy afternoons.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="detail"
+        data-panel="beach-front"
+        aria-labelledby="d-beach-front"
+        hidden
+        style="--photo: url('{% static 'img/front.jpg' %}')"
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-beach-front">Beach Front</h2>
+          <p class="detail-text">
+            Walk along the shoreline, relax in the shade of the trees and enjoy
+            the sound of the waves right at our beachfront.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="detail"
+        data-panel="beach-dining"
+        aria-labelledby="d-beach-dining"
+        hidden
+        style="
+          --photo: url('{% static 'img/dining.jpg' %}')
+        "
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-beach-dining">Beach Dining</h2>
+          <p class="detail-text">
+            Share a meal by the sea with the sunset in front of you. Relaxed
+            evenings, great company and the ocean breeze.
+          </p>
+        </div>
+      </section>
+      <section
+        class="detail"
+        data-panel="spa"
+        aria-labelledby="d-spa"
+        hidden
+        style="--photo: url('{% static 'img/spa.jpg' %}')"
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-spa">Wellness and Spa</h2>
+          <p class="detail-text">
+            Restore your mind and body in secluded serenity at our Oceanview
+            Beach Spa, where tranquil coastal panoramas meet refined, private
+            luxury.
+          </p>
+        </div>
+      </section>
+      <section
+        class="detail"
+        data-panel="gym-fitness"
+        aria-labelledby="d-gym-fitness"
+        hidden
+        style="--photo: url('{% static 'img/gym.jpg' %}')"
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-gym-fitness">Gym &amp; Fitness</h2>
+          <p class="detail-text">
+            Keep up your routine while you are away. Our fully equipped fitness
+            center has everything you need for a good workout.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="detail"
+        data-panel="function-hall"
+        aria-labelledby="d-function-hall"
+        hidden
+        style="--photo: url('{% static 'img/hall.jpg' %}')"
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-function-hall">Function Hall</h2>
+          <p class="detail-text">
+            A warm, elegant space for weddings, celebrations and meetings, set
+            up the way you want it.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="detail"
+        data-panel="executive-lounge"
+        aria-labelledby="d-executive-lounge"
+        hidden
+        style="
+          --photo: url('{% static 'img/lounge.jpg' %}')
+        "
+      >
+        <div class="detail-copy">
+          <h2 class="detail-title" id="d-executive-lounge">Executive Lounge</h2>
+          <p class="detail-text">
+            A quiet place to unwind, catch up on work or meet friends, with
+            comfortable seating and a calm atmosphere.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="detail detail-more"
+        data-panel="more"
+        aria-labelledby="d-more"
+        hidden
+        style="
+          --photo: url('{% static 'img/amenities.jpg' %}')
+        "
+      >
+        <div class="detail-copy">
+          <h2 class="visually-hidden" id="d-more">More amenities</h2>
+
+          <div class="photo-cards">
+            <article
+              class="photo-card"
+              style="
+                --photo: url('{% static 'img/wifi.jpg' %}')
+              "
+            >
+              <span class="pc-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.5 9a14 14 0 0 1 19 0" />
+                  <path d="M5.5 12.5a9.5 9.5 0 0 1 13 0" />
+                  <path d="M8.7 15.7a5 5 0 0 1 6.6 0" />
+                  <circle cx="12" cy="19" r="1" />
+                </svg>
+              </span>
+              <h3 class="visually-hidden">Free Wi-Fi</h3>
+              <p class="photo-caption">
+                Enjoy our 5G of internet in every room
+              </p>
+            </article>
+
+            <article
+              class="photo-card"
+              style="
+                --photo: url('{% static 'img/desk.jpg' %}')
+              "
+            >
+              <span class="pc-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="7.5" r="3.5" />
+                  <path d="M5 20v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5V20Z" />
+                </svg>
+              </span>
+              <h3 class="visually-hidden">Concierge</h3>
+              <p class="photo-caption">
+                Enjoy the hassle free stay with 24/7 concierge
+              </p>
+            </article>
+
+            <article
+              class="photo-card"
+              style="
+                --photo: url('{% static 'img/parking.jpg' %}')"
+            >
+              <span class="pc-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="3" />
+                  <path d="M9.5 17V7.5H13a2.75 2.75 0 0 1 0 5.5H9.5" />
+                </svg>
+              </span>
+              <h3 class="visually-hidden">Free Parking</h3>
+              <p class="photo-caption">
+                Oceanview offers worry free parking space
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Back / previous / next controls (shown only on the amenity pages) -->
+      <div class="detail-nav" id="detail-nav" hidden>
+        <button type="button" class="dn-back" data-show="amenities">
+          <svg viewBox="0 0 40 16" aria-hidden="true">
+            <path d="M38 8H3" />
+            <path d="M9.5 2 3 8l6.5 6" />
+          </svg>
+          <span>All amenities</span>
+        </button>
+        <div class="dn-pager">
+          <button
+            type="button"
+            class="dn-btn"
+            id="detail-prev"
+            aria-label="Previous amenity"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 5-7 7 7 7" />
+            </svg>
+          </button>
+          <span class="dn-count" id="detail-count" aria-live="polite"></span>
+          <button
+            type="button"
+            class="dn-btn"
+            id="detail-next"
+            aria-label="Next amenity"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 5 7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+    <script src="{% static 'js/amenities.js' %}" defer></script>
+  </body>
+</html>

@@ -1,0 +1,90 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+    <title>Complete registration | Ocean View</title>
+  </head>
+  <body class="auth">
+    <main class="auth-panel is-wide">
+      <div class="auth-brand">
+        <span class="rule" aria-hidden="true"></span>
+        <span class="name">Ocean View</span>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="sub">Complete your registration</span>
+      </div>
+
+      <p class="notice">
+        You signed in with <strong>{{ account.get_provider.name }}</strong>.
+        Your account is created only after you finish the details below.
+      </p>
+
+      <form method="post" action="{% url 'socialaccount_signup' %}" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="grid-2">
+          <div class="field">
+            {{ form.first_name }}
+            <label for="{{ form.first_name.id_for_label }}">First name</label>
+            {{ form.first_name.errors }}
+          </div>
+          <div class="field">
+            {{ form.last_name }}
+            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+            {{ form.last_name.errors }}
+          </div>
+
+          <div class="field">
+            {{ form.username }}
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username.errors }}
+          </div>
+          <div class="field">
+            {{ form.birth_date }}
+            <label for="{{ form.birth_date.id_for_label }}">Birthday</label>
+            {{ form.birth_date.errors }}
+          </div>
+
+          <div class="field span-2">
+            {{ form.email }}
+            <label for="{{ form.email.id_for_label }}">Email address</label>
+            {{ form.email.errors }}
+          </div>
+
+          <div class="field">
+            {{ form.password1 }}
+            <label for="{{ form.password1.id_for_label }}">Create password</label>
+            {{ form.password1.errors }}
+          </div>
+          <div class="field">
+            {{ form.password2 }}
+            <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+            {{ form.password2.errors }}
+          </div>
+        </div>
+
+        {% if redirect_field_value %}
+          <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+        {% endif %}
+
+        <div class="actions is-end">
+          <button class="btn btn-blue" type="submit">Finish registration</button>
+        </div>
+      </form>
+
+      <p class="switch-link"><a href="{% url 'account_login' %}">Cancel</a></p>
+    </main>
+  </body>
+</html>

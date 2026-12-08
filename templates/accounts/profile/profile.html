@@ -1,0 +1,71 @@
+{% extends "accounts/profile/profile_base.html" %}
+{% load static %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+    <a class="pf-topback" href="{% url 'accounts:dashboard' %}" aria-label="Back to Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Back
+    </a>
+
+    <section class="pf-card" aria-label="My profile">
+
+      <header class="pf-head">
+        <!-- Photo: shown here, changed on the Edit Profile page -->
+        <a class="pf-avatar{% if member.photo %} has-photo{% endif %}" href="{% url 'accounts:profile_edit' %}" aria-label="Change profile photo">
+          {% if member.photo %}<img class="pf-avatar-img" src="{{ member.photo }}" alt="Your profile photo" />{% endif %}
+          <span class="pf-avatar-ph">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>Upload Photo</span>
+          </span>
+          <span class="pf-avatar-cta"><span>Change photo</span></span>
+        </a>
+
+        <div class="pf-title">
+          <h1 class="pf-name">{{ member.display_name }}</h1>
+          <p class="pf-tier">{{ member.membership }} Membership</p>
+          {% if updated %}<p class="pf-note" role="status">Profile updated</p>{% endif %}
+        </div>
+
+        <button type="button" class="pf-btn pf-btn--logout" data-action="logout">Log Out</button>
+      </header>
+
+      <div class="pf-body">
+        <dl class="pf-field pf-last">
+          <dd>{{ member.last_name }}</dd>
+          <dt>Last Name</dt>
+        </dl>
+        <dl class="pf-field pf-first">
+          <dd>{{ member.first_name }}</dd>
+          <dt>First Name</dt>
+        </dl>
+        <dl class="pf-field pf-middle">
+          <dd>{{ member.middle_name }}</dd>
+          <dt>Middle Name</dt>
+        </dl>
+        <dl class="pf-field pf-phone">
+          <dd>{{ member.phone }}</dd>
+          <dt>Phone Number</dt>
+        </dl>
+
+        <dl class="pf-field pf-email">
+          <dd>{{ member.email }}</dd>
+          <dt>Email</dt>
+        </dl>
+        <dl class="pf-field pf-points">
+          <dd>{{ member.points }}</dd>
+          <dt>Points</dt>
+        </dl>
+
+        <a class="pf-btn pf-act pf-act-history" href="{% url 'accounts:profile_history' %}">History of Stay</a>
+        <a class="pf-btn pf-act pf-act-reset"   href="{% url 'accounts:profile_reset_password' %}">Reset Password</a>
+        <a class="pf-btn pf-act pf-act-edit"    href="{% url 'accounts:profile_edit' %}">Edit Profile</a>
+        <button type="button" class="pf-btn pf-act pf-act-book" data-action="book-room">Book a Room</button>
+      </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/profile.js' %}"></script>
+{% endblock %}

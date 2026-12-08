@@ -1,0 +1,266 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Special rates at Ocean View Resort and Beach – Batangas"
+    />
+    <title>Special Rates | Ocean View</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Jost:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/special-rates.css' %}?v=6" />
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=1" />
+  </head>
+  <body>
+    <!-- Side nav: icons only until the mouse is on it, then it expands -->
+    <nav class="side-nav" id="side-nav" aria-label="Main navigation">
+      <a
+        class="side-brand"
+        href="{% url 'pages:home' %}"
+        aria-label="Ocean View main page"
+      >
+        <img class="side-logo" src="{% static 'img/logo-ov.jpg' %}" alt="" />
+        <span class="side-brand-text">Ocean View</span>
+      </a>
+
+      <div class="side-links">
+        <a class="side-link" href="{% url 'pages:welcome' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11.5 12 4l9 7.5" />
+            <path d="M5.5 10v9.5h13V10" />
+            <path d="M10 19.5v-5h4v5" />
+          </svg>
+          <span class="side-label">Home</span>
+        </a>
+        <a class="side-link" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 18V8" />
+            <path d="M3 14h18v4" />
+            <path d="M21 14v-2a3 3 0 0 0-3-3h-7v5" />
+            <circle cx="7" cy="11" r="1.6" />
+          </svg>
+          <span class="side-label">Room &amp; Suites</span>
+        </a>
+        <a class="side-link" href="{% url 'pages:amenities' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.5c3 2.8 4 6.2 0 12-4-5.8-3-9.2 0-12Z" />
+            <path d="M11 16C6.5 16 3.5 13 4 8.5 8.5 9 11.5 11.5 11 16Z" />
+            <path d="M13 16c4.5 0 7.5-3 7-7.5C15.5 9 12.5 11.5 13 16Z" />
+            <path d="M5 19.5c4.6 2.4 9.4 2.4 14 0" />
+          </svg>
+          <span class="side-label">Amenities</span>
+        </a>
+        <a
+          class="side-link is-current"
+          href="{% url 'pages:special_rates' %}"
+          aria-current="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8L12 3.5Z"
+            />
+          </svg>
+          <span class="side-label">Special Rates</span>
+        </a>
+        <a class="side-link" href="{% url 'pages:location' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11Z"
+            />
+            <circle cx="12" cy="10" r="2.4" />
+          </svg>
+          <span class="side-label">Location</span>
+        </a>
+        <a class="side-link" href="{% url 'pages:gallery' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="m4 17 5-4.5 3.5 3 3-2.5L20 17" />
+          </svg>
+          <span class="side-label">Gallery</span>
+        </a>
+      </div>
+
+      <!-- Profile: bottom of the side nav -->
+      <a class="side-link side-profile" href="{% url 'accounts:profile' %}" aria-label="Profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="10" r="3" />
+          <path d="M6.2 18.2c1.4-2.3 3.4-3.2 5.8-3.2s4.4.9 5.8 3.2" />
+        </svg>
+        <span class="side-label">Profile</span>
+      </a>
+    </nav>
+
+    <main class="stage">
+      <!-- data-next: where Book Now sends the guest (Room & Suites) -->
+      <form
+        class="card"
+        id="rateForm"
+        method="post"
+        action="{% url 'pages:special_rates' %}"
+        enctype="multipart/form-data"
+        novalidate
+        data-home="{% url 'pages:welcome' %}"
+        data-next="#"
+      >
+        {% csrf_token %}
+
+        <!-- ---------- PANEL 1: choose rates ---------- -->
+        <section class="panel" id="panelMain" aria-labelledby="mainTitle">
+          <div class="panel-top">
+            <button
+              type="button"
+              class="btn-icon"
+              id="mainBack"
+              aria-label="Go back"
+            >
+              <svg viewBox="0 0 40 16" aria-hidden="true">
+                <path d="M38 8H3" />
+                <path d="M9.5 2 3 8l6.5 6" />
+              </svg>
+              <span>Back</span>
+            </button>
+          </div>
+          <h1 class="card-title" id="mainTitle">Special Rates</h1>
+          <p class="card-hint">
+            Choose the rate you qualify for, or enter a code.
+          </p>
+
+          <div class="main-grid">
+            <div class="rate-cols">
+              <fieldset class="rate-options">
+                <legend class="visually-hidden">Rates</legend>
+                <label class="check-row">
+                  <input
+                    type="checkbox"
+                    name="selected_rates"
+                    value="government"
+                  />
+                  <span class="check-label"
+                    >Government &amp; Military Rate</span
+                  >
+                </label>
+                <label class="check-row">
+                  <input
+                    type="checkbox"
+                    name="selected_rates"
+                    value="use_points"
+                  />
+                  <span class="check-label">Use Points</span>
+                </label>
+                <label class="check-row">
+                  <input
+                    type="checkbox"
+                    name="selected_rates"
+                    value="travel_agents"
+                  />
+                  <span class="check-label">Travel Agents</span>
+                </label>
+              </fieldset>
+
+              <fieldset class="rate-options">
+                <legend class="visually-hidden">More rates</legend>
+                <label class="check-row">
+                  <input type="checkbox" name="selected_rates" value="senior" />
+                  <span class="check-label">Senior Rate</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" name="selected_rates" value="aaa" />
+                  <span class="check-label">AAA Rate</span>
+                </label>
+              </fieldset>
+            </div>
+
+            <div class="code-fields">
+              <div class="field">
+                <input
+                  class="input"
+                  type="text"
+                  id="corporateCode"
+                  name="corporate_code"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Enter corporate code"
+                  aria-describedby="corporateCodeError"
+                />
+                <label for="corporateCode" class="field-label"
+                  >Corporate code</label
+                >
+                <p class="field-error" id="corporateCodeError" hidden></p>
+              </div>
+              <div class="field">
+                <input
+                  class="input"
+                  type="text"
+                  id="promotionCode"
+                  name="promotion_code"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 8ADFS654FV8"
+                  aria-describedby="promotionCodeError"
+                />
+                <label for="promotionCode" class="field-label"
+                  >Promotion code</label
+                >
+                <p class="field-error" id="promotionCodeError" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <p class="form-error" id="mainError" role="alert" hidden></p>
+
+          <div class="card-footer">
+            <button type="button" class="btn btn-primary" id="mainConfirm">
+              Confirm
+            </button>
+          </div>
+        </section>
+
+        <!-- ---------- PANEL 2: steps for the chosen rate (built by special-rates.js) ---------- -->
+        <section
+          class="panel"
+          id="panelFlow"
+          aria-labelledby="flowTitle"
+          hidden
+        >
+          <div class="panel-top">
+            <button
+              type="button"
+              class="btn-icon"
+              id="flowBack"
+              aria-label="Previous step"
+            >
+              <svg viewBox="0 0 40 16" aria-hidden="true">
+                <path d="M38 8H3" />
+                <path d="M9.5 2 3 8l6.5 6" />
+              </svg>
+              <span>Back</span>
+            </button>
+          </div>
+          <p class="step-counter" id="flowCounter"></p>
+          <h1 class="card-title" id="flowTitle"></h1>
+
+          <div class="steps" id="stepsHost"></div>
+
+          <p class="form-error" id="flowError" role="alert" hidden></p>
+
+          <div class="card-footer">
+            <button type="button" class="btn btn-primary" id="flowNext">
+              Confirm
+            </button>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <script src="{% static 'js/special-rates.js' %}?v=7" defer></script>
+  </body>
+</html>

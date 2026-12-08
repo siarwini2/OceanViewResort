@@ -1,0 +1,136 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+    <style>
+      .field input.otp-input {
+        height: 54px;
+        font-size: 1.7rem;
+        font-weight: 500;
+        letter-spacing: 0.6em;
+        text-indent: 0.6em;
+        text-align: center;
+      }
+      .otp-secondary {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.4rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid #dfe5ea;
+      }
+      .otp-secondary form {
+        flex: 1;
+      }
+      .otp-secondary .btn {
+        width: 100%;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    </style>
+    <title>Verify your login | Ocean View</title>
+  </head>
+  <body class="auth">
+    <main class="auth-panel">
+      <div class="auth-brand">
+        <span class="rule" aria-hidden="true"></span>
+        <span class="name">Ocean<br />View</span>
+        <span class="rule" aria-hidden="true"></span>
+        <span class="sub">Resort and Beach</span>
+      </div>
+
+      {% for message in messages %}
+        {% if message.level_tag == 'error' %}
+          <div class="form-error" role="alert">{{ message }}</div>
+        {% else %}
+          <p class="notice" role="status">{{ message }}</p>
+        {% endif %}
+      {% endfor %}
+
+      {% if not no_email %}
+        <p class="notice">
+          Enter the {{ length }}-digit code we sent to
+          <strong>{{ masked_email }}</strong>.<br />
+          It expires in {{ expiry_minutes }} minute{{ expiry_minutes|pluralize }}.
+        </p>
+
+        <form method="post" action="{% url 'accounts:verify_otp' %}" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}" />
+
+          <div class="field">
+            <input
+              class="otp-input"
+              type="text"
+              id="id_code"
+              name="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]*"
+              maxlength="{{ length }}"
+              autofocus
+              required
+            />
+            <label for="id_code">Verification code</label>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-blue" type="submit">Verify</button>
+          </div>
+        </form>
+      {% endif %}
+
+      <div class="otp-secondary">
+        {% if not no_email %}
+          <form method="post" action="{% url 'accounts:resend_otp' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}" />
+            <button class="btn btn-dark" type="submit" id="resend-btn" data-wait="{{ wait }}">
+              Resend code
+            </button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-outline" type="submit">Cancel</button>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      // keeps only digits in the box, and counts down the resend wait time
+      (function () {
+        var input = document.getElementById("id_code");
+        if (input) {
+          input.addEventListener("input", function () {
+            input.value = input.value.replace(/\D/g, "");
+          });
+        }
+        var btn = document.getElementById("resend-btn");
+        if (!btn) return;
+        var left = parseInt(btn.dataset.wait, 10) || 0;
+        (function tick() {
+          if (left > 0) {
+            btn.disabled = true;
+            btn.textContent = "Resend code (" + left + "s)";
+            left--;
+            setTimeout(tick, 1000);
+          } else {
+            btn.disabled = false;
+            btn.textContent = "Resend code";
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>

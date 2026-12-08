@@ -1,0 +1,88 @@
+{% extends "admin/index.html" %}
+{% load ov_admin %}
+
+{# Design only: adds the overview cards + live calendar above the normal app list and Recent actions. #}
+
+{% block content %}
+{% ov_stats as stats %}
+<section class="ov-overview" aria-label="Overview">
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Total guests</span><span class="ov-badge">Registered</span></header>
+    <p class="ov-figure">{{ stats.guests }}</p>
+    <p class="ov-foot">Guest accounts</p>
+  </article>
+
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Active accounts</span><span class="ov-badge">Enabled</span></header>
+    <p class="ov-figure">{{ stats.active_pct }}%</p>
+    <div class="ov-bar" aria-hidden="true"><span style="width: {{ stats.active_pct }}%"></span></div>
+    <p class="ov-foot ov-plain">{{ stats.active }} of {{ stats.total }} accounts</p>
+  </article>
+
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Hotel team</span><span class="ov-badge">Staff</span></header>
+    <p class="ov-figure">{{ stats.staff }}</p>
+    <p class="ov-foot">Staff and admin accounts</p>
+  </article>
+
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Signed in today</span><span class="ov-badge">Today</span></header>
+    <p class="ov-figure">{{ stats.today }}</p>
+    <p class="ov-foot">{{ stats.today_date|date:"F j" }}</p>
+  </article>
+
+  <aside class="ov-card ov-calendar" id="ov-cal" aria-label="Calendar">
+    <span class="ov-label">Real time calendar</span>
+    <div class="ov-cal-head"><span class="ov-cal-month"></span><span class="ov-cal-year"></span></div>
+    <div class="ov-cal-grid"></div>
+    <footer class="ov-cal-foot"><span class="ov-cal-weekday"></span><span class="ov-cal-date"></span></footer>
+  </aside>
+</section>
+
+{{ block.super }}
+
+<script>
+  (function () {
+    var root = document.getElementById("ov-cal");
+    if (!root) return;
+    var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    var weekdays = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var short = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+    var shown = "";
+
+    function cell(text, cls) {
+      var el = document.createElement("span");
+      el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    }
+
+    function draw() {
+      var now = new Date();
+      var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+      var key = y + "-" + m + "-" + d;
+      if (key === shown) return;
+      shown = key;
+
+      root.querySelector(".ov-cal-month").textContent = months[m];
+      root.querySelector(".ov-cal-year").textContent = y;
+      root.querySelector(".ov-cal-weekday").textContent = weekdays[now.getDay()];
+      root.querySelector(".ov-cal-date").textContent = months[m] + " " + d;
+
+      var grid = root.querySelector(".ov-cal-grid");
+      grid.textContent = "";
+      short.forEach(function (name) { grid.appendChild(cell(name, "ov-cal-dow")); });
+
+      var first = new Date(y, m, 1).getDay();
+      var total = new Date(y, m + 1, 0).getDate();
+      for (var i = 0; i < first; i++) grid.appendChild(cell("", ""));
+      for (var day = 1; day <= total; day++) {
+        grid.appendChild(cell(String(day).padStart(2, "0"), day === d ? "ov-cal-day is-today" : "ov-cal-day"));
+      }
+    }
+
+    draw();
+    setInterval(draw, 60000);
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+/* Profile pages – extras. Load AFTER profile-page.css. */
+
+/* ---- Back button: top left, readable ---- */
+.pf-topback {
+  position: fixed;
+  top: 1.6rem;
+  left: calc(var(--rail-w, var(--rail, 96px)) + 1.6rem);
+  z-index: 20;
+  display: inline-flex; align-items: center; gap: .55rem;
+  padding: .6rem 1.2rem .6rem .95rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.45);
+  background: rgba(15,22,26,.5);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: #fff; text-decoration: none;
+  font: 600 .95rem "Jost", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  transition: background .2s, transform .2s, border-color .2s;
+}
+.pf-topback svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pf-topback:hover { background: rgba(76,184,255,.35); border-color: #4cb8ff; transform: translateX(-3px); }
+.pf-topback:focus-visible { outline: 3px solid rgba(76,184,255,.8); outline-offset: 2px; }
+
+/* ---- profile photo (shown on Profile, changed on Edit Profile) ---- */
+.pf-avatar { position: relative; overflow: hidden; cursor: pointer; display: grid; place-items: center; text-decoration: none; color: #0a0f14; }
+.pf-avatar:focus-visible { outline: 3px solid #4cb8ff; outline-offset: 3px; }
+.pf-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-avatar-img[hidden] { display: none; }
+.pf-avatar-ph { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .5rem; text-align: center;
+  font: 600 .72rem "Jost", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2; }
+.pf-avatar-ph svg { width: 36px; height: 36px; fill: #bfe6ff; stroke: #0a0f14; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pf-avatar.has-photo .pf-avatar-ph { display: none; }
+.pf-avatar-cta {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem;
+  padding: .5rem; text-align: center;
+  background: rgba(8,16,22,.72); color: #fff;
+  font: 600 .72rem "Jost", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2;
+  opacity: 0; transition: opacity .2s;
+}
+.pf-avatar-cta::before {            /* camera icon */
+  content: ""; width: 34px; height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.5-2h7L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pf-avatar-cta > span { display: block; width: 100%; text-align: center; }
+.pf-avatar.has-photo:hover .pf-avatar-cta, .pf-avatar.has-photo:focus-visible .pf-avatar-cta { opacity: 1; }
+.pf-avatar:not(.has-photo) .pf-avatar-cta { display: none; }
+.pf-avatar:not(.has-photo):hover { background: #eaf6ff; }
+
+.pf-link { background: none; border: 0; padding: 0; color: #bfe6ff; font: 500 .9rem "Jost", system-ui, sans-serif; letter-spacing: .08em; text-decoration: underline; cursor: pointer; }
+.pf-link:hover { color: #fff; }
+.pf-link[hidden] { display: none; }
+
+/* ---- photo editor on the Edit Profile page ---- */
+.pe-photo { display: grid; justify-items: center; gap: 1rem; margin-bottom: 1.6rem; }
+.pe-title { font: 600 1rem "Jost", system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+.pe-preview { position: relative; width: 150px; height: 150px; overflow: hidden; border-radius: 14px; background: #fff; color: #0a0f14; cursor: pointer; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.7); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+.pe-preview:focus-visible { outline: 3px solid #4cb8ff; outline-offset: 3px; }
+.pe-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pe-preview img[hidden] { display: none; }
+.pe-preview.has-photo .pe-empty { display: none; }
+.pe-empty { display: flex; flex-direction: column; align-items: center; gap: .45rem; font: 600 .8rem "Jost", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.pe-empty svg { width: 42px; height: 42px; fill: #bfe6ff; stroke: #0a0f14; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pe-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .9rem; }
+.pe-actions .pf-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.pe-msg { min-height: 1.2em; font: 500 .9rem "Jost", system-ui, sans-serif; letter-spacing: .04em; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.pe-msg.is-ok { color: #b9f5c8; } .pe-msg.is-bad { color: #ffb4b4; }
+
+/* ---- reset password ---- */
+.rp-field { position: relative; }
+.rp-wrap { position: relative; }
+.rp-wrap .rp-input { width: 100%; padding-right: 3.4rem; }
+.rp-eye {
+  position: absolute; top: 50%; right: .6rem; transform: translateY(-50%);
+  display: grid; place-items: center; width: 2.4rem; height: 2.4rem;
+  border: 0; border-radius: 10px; background: transparent; color: #fff; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.rp-eye:hover { background: rgba(255,255,255,.18); color: #bfe6ff; }
+.rp-eye:focus-visible { outline: 2px solid #4cb8ff; }
+.rp-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rp-eye .eye-off { display: none; }
+.rp-eye.is-shown .eye-on { display: none; }
+.rp-eye.is-shown .eye-off { display: block; }
+
+.rp-input.is-invalid { border-color: #ff8f8f; box-shadow: 0 0 0 2px rgba(255,120,120,.35); }
+.rp-input.is-valid { border-color: #7be3a0; box-shadow: 0 0 0 2px rgba(123,227,160,.3); }
+.rp-msg { margin-top: .35rem; min-height: 1.2em; font: 500 .85rem "Jost", system-ui, sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.rp-msg.is-bad { color: #ffb4b4; }
+.rp-msg.is-ok { color: #b9f5c8; }
+.rp-status { margin-top: 1rem; text-align: center; min-height: 1.2em; font: 500 .95rem "Jost", system-ui, sans-serif; letter-spacing: .04em; }
+.rp-status.is-ok { color: #b9f5c8; }
+
+/* ==========================================================
+   SIDE NAV on the profile pages – even spacing, nothing crowded
+   Six page links share the space evenly; Profile sits at the bottom, set apart.
+   ========================================================== */
+html body .side-nav {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+html body .side-nav .side-brand {
+  flex: none;
+  height: clamp(72px, 10vh, 104px);
+}
+html body .side-nav .side-links {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+}
+html body .side-nav .side-link {
+  flex: none;
+  height: clamp(46px, 7.2vh, 72px);
+  margin: 0;
+  align-self: stretch;
+}
+html body .side-nav .side-profile {
+  flex: none;
+  margin: 0 0 clamp(.6rem, 2.5vh, 1.6rem);
+  border-top: 1px solid rgba(255, 255, 255, .22);
+  height: clamp(56px, 8.5vh, 80px);
+}
+html body .side-nav .side-label {
+  font-size: clamp(.95rem, 1.9vh, 1.25rem);
+  letter-spacing: .15em;
+}
+/* empty history */
+.hs-empty { list-style: none; grid-column: 1 / -1; text-align: center; padding: 2rem 0; letter-spacing: .1em; opacity: .85; }
+
+/* ==========================================================
+   Edit Profile page: photo, last name, first name, email + Save + back arrow
+   ========================================================== */
+button.pf-avatar { border: 0; padding: 0; font: inherit; }
+
+.pf-body--edit .pf-last  { grid-column: 1;     grid-row: 1; }
+.pf-body--edit .pf-first { grid-column: 1;     grid-row: 2; }
+.pf-body--edit .pf-email { grid-column: 2 / 4; grid-row: 1; }
+.pf-body--edit .pf-act-edit { grid-column: 2;  grid-row: 2; align-self: start; margin-top: .15rem; }
+.pf-body--edit .pf-input--email { font-size: clamp(.95rem, 1.7vw, 1.3rem); width: min(calc(100% + 1rem), 26rem); }
+
+.pf-title .pf-link { display: block; margin-top: .5rem; }
+.pf-title .pe-msg { margin-top: .35rem; }
+
+/* leave room at the bottom for the back arrow */
+.pf-body--edit { padding-bottom: 2.4rem; }
+
+@media (max-width: 760px) {
+  .pf-body--edit .pf-last  { grid-column: 1;      grid-row: 1; }
+  .pf-body--edit .pf-first { grid-column: 2;      grid-row: 1; }
+  .pf-body--edit .pf-email { grid-column: 1 / -1; grid-row: 2; }
+  .pf-body--edit .pf-act-edit { grid-column: 1 / -1; grid-row: 3; }
+}

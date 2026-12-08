@@ -1,0 +1,132 @@
+{% extends "accounts/profile/profile_base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+    <section class="pf-card" aria-label="Edit profile">
+
+      <header class="pf-head">
+        <!-- Click the photo to choose a new one -->
+        <button type="button" class="pf-avatar{% if member.photo %} has-photo{% endif %}" id="pf-avatar" aria-label="Choose profile photo">
+          <img class="pf-avatar-img" id="pf-avatar-img" alt="Your profile photo"
+               {% if member.photo %}src="{{ member.photo }}"{% else %}hidden{% endif %} />
+          <span class="pf-avatar-ph">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>Upload Photo</span>
+          </span>
+          <span class="pf-avatar-cta"><span>Change photo</span></span>
+        </button>
+        <input type="file" id="photo-file" accept="image/*" hidden />
+
+        <div class="pf-title">
+          <h1 class="pf-name">{{ member.display_name }}</h1>
+          <p class="pf-tier">{{ member.membership }} Membership</p>
+          <button type="button" class="pf-link" id="photo-remove-btn" {% if not member.photo %}hidden{% endif %}>Remove photo</button>
+          <p class="pe-msg" id="photo-msg" role="status">{% if errors.photo %}<span class="is-bad">{{ errors.photo }}</span>{% endif %}</p>
+        </div>
+
+        <button type="button" class="pf-btn pf-btn--logout" data-action="logout">Log Out</button>
+      </header>
+
+      <form class="pf-body pf-body--edit" method="post" action="{% url 'accounts:profile_edit' %}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="photo" id="photo-data" value="" />
+        <input type="hidden" name="remove_photo" id="photo-remove" value="" />
+
+        <div class="pf-field pf-last">
+          <input class="pf-input" type="text" id="last_name" name="last_name" value="{{ values.last_name }}"
+                 autocomplete="family-name" maxlength="150" required
+                 {% if errors.last_name %}aria-invalid="true" aria-describedby="last-error"{% endif %} />
+          <label class="pf-label" for="last_name">Last Name</label>
+          {% if errors.last_name %}<p class="pf-error" id="last-error" role="alert">{{ errors.last_name }}</p>{% endif %}
+        </div>
+
+        <div class="pf-field pf-first">
+          <input class="pf-input" type="text" id="first_name" name="first_name" value="{{ values.first_name }}"
+                 autocomplete="given-name" maxlength="150" required
+                 {% if errors.first_name %}aria-invalid="true" aria-describedby="first-error"{% endif %} />
+          <label class="pf-label" for="first_name">First Name</label>
+          {% if errors.first_name %}<p class="pf-error" id="first-error" role="alert">{{ errors.first_name }}</p>{% endif %}
+        </div>
+
+        <div class="pf-field pf-email">
+          <input class="pf-input pf-input--email" type="email" id="email" name="email" value="{{ values.email }}"
+                 autocomplete="email" maxlength="254" required
+                 {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} />
+          <label class="pf-label" for="email">Email</label>
+          {% if errors.email %}<p class="pf-error" id="email-error" role="alert">{{ errors.email }}</p>{% endif %}
+        </div>
+
+        <button type="submit" class="pf-btn pf-act pf-act-edit">Save Changes</button>
+      </form>
+
+      <a class="pf-btn pf-back" href="{% url 'accounts:profile' %}" aria-label="Back to Profile">
+        <svg viewBox="0 0 48 16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7"/></svg>
+      </a>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (() => {
+      const avatar = document.getElementById('pf-avatar');
+      const img    = document.getElementById('pf-avatar-img');
+      const file   = document.getElementById('photo-file');
+      const data   = document.getElementById('photo-data');
+      const remove = document.getElementById('photo-remove');
+      const rmBtn  = document.getElementById('photo-remove-btn');
+      const msg    = document.getElementById('photo-msg');
+      const SIZE = 256;                                  // saved photo is a 256x256 square
+
+      function say(text, ok) {
+        msg.textContent = text;
+        msg.className = 'pe-msg ' + (ok ? 'is-ok' : 'is-bad');
+      }
+
+      avatar.addEventListener('click', () => file.click());
+
+      file.addEventListener('change', () => {
+        const f = file.files[0];
+        if (!f) return;
+        if (!f.type.startsWith('image/')) { say('Please choose an image file.', false); return; }
+        if (f.size > 10 * 1024 * 1024)    { say('That image is too large (10 MB max).', false); return; }
+
+        const url = URL.createObjectURL(f);
+        const pic = new Image();
+        pic.onload = () => {
+          // crop to a centered square, shrink, and store as a small JPEG
+          const side = Math.min(pic.width, pic.height);
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = SIZE;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, SIZE, SIZE);
+          ctx.drawImage(pic, (pic.width - side) / 2, (pic.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
+          const jpeg = canvas.toDataURL('image/jpeg', 0.85);
+          URL.revokeObjectURL(url);
+
+          data.value = jpeg;
+          remove.value = '';
+          img.src = jpeg;
+          img.hidden = false;
+          avatar.classList.add('has-photo');
+          rmBtn.hidden = false;
+          say('New photo ready - press Save Changes.', true);
+        };
+        pic.onerror = () => { URL.revokeObjectURL(url); say('That file could not be read as an image.', false); };
+        pic.src = url;
+      });
+
+      rmBtn.addEventListener('click', () => {
+        data.value = '';
+        remove.value = '1';
+        file.value = '';
+        img.removeAttribute('src');
+        img.hidden = true;
+        avatar.classList.remove('has-photo');
+        rmBtn.hidden = true;
+        say('Photo will be removed - press Save Changes.', true);
+      });
+    })();
+  </script>
+{% endblock %}

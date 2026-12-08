@@ -1,9 +1,18 @@
-from django.contrib.auth import views as auth_views
 from django.urls import path
+from . import otp
+
+from . import views
 
 app_name = "accounts"
 
 urlpatterns = [
-    path("login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),
-    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("", views.dashboard_redirect, name="dashboard"),
+    path("staff/", views.StaffDashboardView.as_view(), name="staff_dashboard"),
+    path("user/", views.UserDashboardView.as_view(), name="user_dashboard"),
+    path("profile/", views.profile, name="profile"),
+    path("profile/edit/", views.profile_edit, name="profile_edit"),
+    path("profile/history/", views.profile_history, name="profile_history"),
+    path("profile/reset-password/", views.profile_reset_password, name="profile_reset_password"),
+    path("verify/", otp.verify_otp, name="verify_otp"),
+    path("verify/resend/", otp.resend_otp, name="resend_otp"),
 ]
