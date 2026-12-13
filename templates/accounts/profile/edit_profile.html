@@ -49,6 +49,22 @@
           {% if errors.first_name %}<p class="pf-error" id="first-error" role="alert">{{ errors.first_name }}</p>{% endif %}
         </div>
 
+        <div class="pf-field pf-middle">
+          <input class="pf-input" type="text" id="middle_name" name="middle_name" value="{{ values.middle_name }}"
+                 autocomplete="additional-name" maxlength="150"
+                 {% if errors.middle_name %}aria-invalid="true" aria-describedby="middle-error"{% endif %} />
+          <label class="pf-label" for="middle_name">Middle Name (optional)</label>
+          {% if errors.middle_name %}<p class="pf-error" id="middle-error" role="alert">{{ errors.middle_name }}</p>{% endif %}
+        </div>
+
+        <div class="pf-field pf-phone">
+          <input class="pf-input" type="tel" id="phone" name="phone" value="{{ values.phone }}"
+                 autocomplete="tel" maxlength="20"
+                 {% if errors.phone %}aria-invalid="true" aria-describedby="phone-error"{% endif %} />
+          <label class="pf-label" for="phone">Phone Number</label>
+          {% if errors.phone %}<p class="pf-error" id="phone-error" role="alert">{{ errors.phone }}</p>{% endif %}
+        </div>
+
         <div class="pf-field pf-email">
           <input class="pf-input pf-input--email" type="email" id="email" name="email" value="{{ values.email }}"
                  autocomplete="email" maxlength="254" required

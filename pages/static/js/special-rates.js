@@ -468,17 +468,53 @@
   });
 
   $('mainBack').addEventListener('click', () => { window.location.href = form.dataset.home || '/'; });
-  /* Book now: send the details to the server in the background, then open Room & Suites */
-  function bookNow() {
+  /* Book now: send the form to the server. The server checks everything again, then the staff look at it. */
+  function showSent() {
     const next = form.dataset.next || '/';
+    panelFlow.replaceChildren();
+    const box = el('div', 'sent');
+    const title = el('h1', 'card-title', 'Request sent');
+    title.tabIndex = -1;
+    box.append(
+      title,
+      el('p', 'notice',
+        'Our staff will check your details and your upload. ' +
+        'You still need to present the original, valid proof at check-in, or the standard rate will apply.')
+    );
+    const go = el('a', 'btn btn-primary', 'Continue');
+    go.href = next;
+    box.append(go);
+    panelFlow.append(box);
+    title.focus({ preventScroll: true });
+  }
+
+  function bookNow() {
     flowNext.textContent = 'Please wait…';
+    flowError.hidden = true;
+    const fail = (text) => {
+      flowError.textContent = text;
+      flowError.hidden = false;
+      flowNext.disabled = false;
+      flowNext.textContent = 'Book now';
+      shake();
+    };
     fetch(form.getAttribute('action'), {
       method: 'POST',
       body: new FormData(form),
-      credentials: 'same-origin'
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
-      .catch(() => {})
-      .finally(() => { window.location.href = next; });
+      .then((res) => res.json().catch(() => ({})).then((data) => ({ res, data })))
+      .then(({ res, data }) => {
+        if (res.ok && data.ok) { showSent(); return; }
+        if (res.status === 401 && data.login) {
+          fail('Please log in first, then send your request again.');
+          return;
+        }
+        const first = data.errors && Object.values(data.errors)[0];
+        fail(first || data.error || 'We could not send your request. Please try again.');
+      })
+      .catch(() => fail('We could not reach the server. Check your connection and try again.'));
   }
   /* ----- steps panel ----- */
     function advance() {

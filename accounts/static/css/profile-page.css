@@ -445,3 +445,68 @@
 @media (prefers-reduced-motion: reduce) {
   .pf-card, .hs-dialog { animation: none; }
 }
+
+/* History of Stay: receipt request status */
+.hs-note   { margin: .6rem 0 0; font-size: .85rem; text-align: center; opacity: .85; }
+.hs-note a { color: inherit; text-decoration: underline; }
+.hs-status { min-height: 1.3em; margin: .5rem 0 0; font-size: .9rem; font-weight: 600; text-align: center; }
+
+
+/* ==========================================================
+   My Requests (rejected / pending / approved) + profile alert
+   ========================================================== */
+.pf-alert {
+  display: inline-block;
+  margin-top: .55rem;
+  padding: .3rem .75rem;
+  font-weight: 600;
+  font-size: clamp(.68rem, 1.2vw, .82rem);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: rgba(214, 69, 65, .85);
+  border: 1px solid rgba(255, 190, 190, .6);
+  border-radius: 999px;
+}
+.pf-alert:hover { filter: brightness(1.1); }
+.pf-alert--quiet { background: transparent; color: var(--pf-gold); border-color: rgba(242, 199, 133, .5); }
+
+.rq-sub {
+  margin-top: clamp(1rem, 3vh, 1.6rem);
+  font-weight: 600;
+  font-size: clamp(.8rem, 1.4vw, 1rem);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--pf-blue);
+}
+.rq-list { list-style: none; display: grid; gap: .7rem; margin-top: .6rem; max-width: 640px; }
+.rq-item {
+  padding: .8rem 1rem;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-left: 5px solid #8aa3b5;
+  border-radius: 10px;
+}
+.rq-item.rq-ok   { border-left-color: #5fd08c; }
+.rq-item.rq-wait { border-left-color: var(--pf-gold); }
+.rq-item.rq-bad  { border-left-color: #ff6b66; background: rgba(214, 69, 65, .16); }
+.rq-top { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.rq-title { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.rq-pill {
+  padding: .15rem .65rem;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #050b10;
+  background: #c9d6df;
+  border-radius: 999px;
+}
+.rq-ok .rq-pill   { background: #8ee6b0; }
+.rq-wait .rq-pill { background: var(--pf-gold); }
+.rq-bad .rq-pill  { background: #ff9a96; }
+.rq-meta   { margin-top: .25rem; font-size: .85rem; opacity: .8; letter-spacing: .05em; }
+.rq-reason { margin-top: .45rem; line-height: 1.4; }
+.rq-again  { display: inline-block; margin-top: .5rem; color: var(--pf-gold); text-decoration: underline; }
+.rq-empty  { list-style: none; opacity: .8; letter-spacing: .08em; }

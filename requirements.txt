@@ -1,6 +1,7 @@
 Mga need i-install para gumana yung google and facebook
 pip install django-allauth
 pip install "pyjwt[crypto]"
+pip install "reportlab"
 password: ebwkkuderwcrepdg
 
 Note:

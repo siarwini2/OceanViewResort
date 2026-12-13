@@ -374,3 +374,66 @@ body.auth {
     grid-column: auto;
   }
 }
+/* ---------- bigger password dots ---------- */
+.field input[type="password"]:not(:placeholder-shown) {
+  font-family: Verdana, sans-serif;
+  font-size: 1.25rem; /* raise or lower to resize the dots */
+  letter-spacing: 0.12em;
+}
+
+/* ---------- show / hide password ---------- */
+.password-wrap {
+  position: relative;
+}
+.password-wrap input {
+  padding-right: 2.8rem;
+}
+.password-wrap input::-ms-reveal {
+  display: none; /* hides Edge's own eye so there aren't two */
+}
+.toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.toggle-password:hover {
+  color: var(--blue);
+}
+
+/* ---------- Caps Lock warning ---------- */
+.caps-warning {
+  margin-top: 0.25rem;
+  font-size: 0.76rem;
+  color: #a15c00;
+}
+
+/* ---------- strength meter ---------- */
+.strength {
+  margin-top: 0.4rem;
+  font-size: 0.74rem;
+}
+.strength-bar {
+  height: 4px;
+  margin-bottom: 0.25rem;
+  background: #dfe5ea;
+}
+.strength-bar span {
+  display: block;
+  height: 100%;
+  transition: width 0.2s;
+}
+.strength[data-level="weak"] { color: var(--danger); }
+.strength[data-level="medium"] { color: #a15c00; }
+.strength[data-level="strong"] { color: #1e7e45; }
+.strength[data-level="weak"] span { width: 33%; background: var(--danger); }
+.strength[data-level="medium"] span { width: 66%; background: #e69500; }
+.strength[data-level="strong"] span { width: 100%; background: #1e7e45; }
