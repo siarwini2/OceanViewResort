@@ -44,6 +44,7 @@
 {% if has_permission %}
 {% url 'admin:index' as home_url %}
 {% url 'admin:accounts_user_changelist' as users_url %}
+{% url 'admin:rooms_pricingrule_changelist' as pricing_url %}
 {% url 'admin:socialaccount_socialapp_changelist' as social_url %}
 {% url 'admin:socialaccount_socialapp_add' as social_add_url %}
 {% ov_social_status as social %}
@@ -57,11 +58,8 @@
 
 <nav class="ov-tabs" aria-label="Admin sections">
   <a class="ov-tab" href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>Dashboard</a>
-  <span class="ov-tab is-soon" title="Coming soon">Room Management</span>
-  <span class="ov-tab is-soon" title="Coming soon">Pricing</span>
+  {% if pricing_url %}<a class="ov-tab" href="{{ pricing_url }}"{% if pricing_url in request.path %} aria-current="page"{% endif %}>Pricing</a>{% endif %}
   {% if users_url %}<a class="ov-tab" href="{{ users_url }}"{% if users_url in request.path %} aria-current="page"{% endif %}>User &amp; Roles</a>{% endif %}
-  <span class="ov-tab is-soon" title="Coming soon">Payment Monitoring</span>
-  <span class="ov-tab is-soon" title="Coming soon">Reservation Monitoring</span>
 </nav>
 
 <nav class="ov-social" aria-label="Login providers">

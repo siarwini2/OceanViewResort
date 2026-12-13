@@ -6,10 +6,12 @@
     <section class="pf-card pf-card--tall" aria-labelledby="hs-title">
       <h1 class="pf-heading" id="hs-title">History of Stay</h1>
 
+      <a class="pf-alert pf-alert--quiet" href="{% url 'accounts:profile_requests' %}">My Requests (rejected, pending, special rates)</a>
+
       <ul class="hs-grid">
         {% for stay in stays %}
         <li>
-          <button type="button" class="hs-card" data-suite="{{ stay.suite }}" data-date="{{ stay.date }}">
+          <button type="button" class="hs-card" data-id="{{ stay.id }}" data-code="{{ stay.code }}" data-suite="{{ stay.suite }}" data-date="{{ stay.date }}">
             <span class="hs-suite">{{ stay.suite }}</span>
             <span class="hs-date">{{ stay.date }}</span>
           </button>
@@ -32,10 +34,13 @@
           <span class="hs-pick-suite" id="hs-pick-suite"></span>
           <span class="hs-pick-date" id="hs-pick-date"></span>
         </div>
+        <p class="hs-note" id="hs-note">We will email the receipt of this stay{% if request.user.email %} to {{ request.user.email }}{% endif %}.</p>
+        <p class="hs-status" id="hs-status" role="status" aria-live="polite"></p>
         <div class="hs-actions">
           <button type="button" class="hs-btn hs-btn--cancel" id="hs-cancel">Cancel</button>
           <button type="button" class="hs-btn hs-btn--submit" id="hs-submit">Submit</button>
         </div>
+        <p class="hs-note"><a id="hs-pdf" href="#">Download the receipt (PDF)</a></p>
       </div>
     </div>
 {% endblock %}
@@ -45,27 +50,62 @@
     const modal   = document.getElementById('hs-modal');
     const cancel  = document.getElementById('hs-cancel');
     const submit  = document.getElementById('hs-submit');
+    const status  = document.getElementById('hs-status');
+    const emailUrl = '{% url "accounts:profile_history_email" 0 %}';
+    const pdfUrl   = '{% url "accounts:profile_history_pdf" 0 %}';
+    const csrf     = '{{ csrf_token }}';
     let opener = null;
+    let busy = false;
 
     function openModal(card) {
       opener = card;
       document.getElementById('hs-pick-suite').textContent = card.dataset.suite;
       document.getElementById('hs-pick-date').textContent  = card.dataset.date;
+      document.getElementById('hs-pdf').href = pdfUrl.replace('/0/', `/${card.dataset.id}/`);
+      status.textContent = '';
+      submit.disabled = false;
+      submit.textContent = 'Submit';
+      cancel.textContent = 'Cancel';
       modal.hidden = false;
       cancel.focus();
     }
 
-    // Cancel and Submit both return to the History of Stay page.
     function closeModal() {
       modal.hidden = true;
       if (opener) opener.focus();
+    }
+
+    // Submit emails the receipt of the chosen stay to the guest.
+    async function sendReceipt() {
+      if (busy || !opener) return;
+      busy = true;
+      submit.disabled = true;
+      status.textContent = 'Sending...';
+      try {
+        const res = await fetch(emailUrl.replace('/0/', `/${opener.dataset.id}/`), {
+          method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': csrf },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          status.textContent = `Receipt sent to ${data.sent_to}. Please check your inbox.`;
+          submit.textContent = 'Sent';
+          cancel.textContent = 'Close';
+        } else {
+          status.textContent = data.error || 'We could not send the receipt. Please try again.';
+          submit.disabled = false;
+        }
+      } catch (err) {
+        status.textContent = 'We could not send the receipt. Please try again.';
+        submit.disabled = false;
+      }
+      busy = false;
     }
 
     document.querySelectorAll('.hs-card').forEach((card) => {
       card.addEventListener('click', () => openModal(card));
     });
     cancel.addEventListener('click', closeModal);
-    submit.addEventListener('click', closeModal);          // sending the request comes later
+    submit.addEventListener('click', sendReceipt);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     document.addEventListener('keydown', (e) => {

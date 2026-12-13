@@ -1082,3 +1082,194 @@ body.dashboard #content.colMS {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* ==========================================================
+   Pricing page (admin tab "Pricing")
+   templates/admin/pricing/dashboard.html
+   ========================================================== */
+.ov-pricing {
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: stretch;
+}
+.ov-pricing .ov-rules-card {
+  grid-column: 1;
+  grid-row: 1;
+}
+.ov-pricing .ov-lift-card {
+  grid-column: 1;
+  grid-row: 2;
+}
+.ov-pricing .ov-calendar {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.ov-rules-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.ov-rule-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ov-figure.ov-figure-sm {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.ov-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ov-pill.is-on {
+  color: var(--ov-badge-fg);
+  background: var(--ov-badge-bg);
+}
+.ov-pill.is-off {
+  color: var(--body-quiet-color);
+  background: var(--hairline-color);
+}
+.ov-lift-card .ov-figure {
+  margin-top: 12px;
+}
+
+/* price calendar */
+.ov-cal-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ov-price-cal .ov-cal-day {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+.ov-price-cal .ov-cal-day.is-holiday {
+  color: #fff;
+  background: var(--ov-blue);
+}
+.ov-price-cal .ov-cal-day.is-peak {
+  color: var(--ov-badge-fg);
+  background: var(--ov-badge-bg);
+}
+.ov-price-cal .ov-cal-day.is-paused {
+  opacity: 0.45;
+}
+.ov-price-cal .ov-cal-day.is-today {
+  box-shadow: 0 0 0 2px var(--ov-blue);
+}
+.ov-cal-legend {
+  display: flex;
+  gap: 18px;
+  padding-top: 10px;
+  color: var(--body-loud-color);
+  border-top: 1px solid var(--ov-blue);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ov-cal-legend .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.ov-cal-legend .dot.is-holiday {
+  background: var(--ov-blue);
+}
+.ov-cal-legend .dot.is-peak {
+  background: var(--ov-badge-bg);
+  box-shadow: 0 0 0 1px var(--ov-badge-fg);
+}
+
+/* rules + base rates panels */
+.ov-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.ov-panel h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ov-panel-add {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ov-table-wrap {
+  overflow-x: auto;
+}
+.ov-rules-table {
+  width: 100%;
+}
+.ov-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.ov-actions form {
+  margin: 0;
+}
+.ov-btn-small,
+.ov-btn-small:link,
+.ov-btn-small:visited {
+  padding: 4px 10px;
+  color: var(--link-fg);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.ov-rate-input {
+  width: 8rem;
+}
+.ov-empty,
+.ov-note {
+  color: var(--body-quiet-color);
+  font-size: 0.78rem;
+}
+.ov-note {
+  margin: 0;
+  padding: 10px 12px 14px;
+}
+.ov-panel-foot {
+  margin: 0;
+  padding: 10px 12px 0;
+}
+@media (max-width: 1100px) {
+  .ov-pricing,
+  .ov-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov-pricing .ov-rules-card,
+  .ov-pricing .ov-lift-card,
+  .ov-pricing .ov-calendar {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+@media (max-width: 560px) {
+  .ov-rules-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

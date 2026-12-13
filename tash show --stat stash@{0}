@@ -1,0 +1,84 @@
+[33mcommit 211449f5e0f9345ffdc2e280f9b9e0551b214465[m
+Author: Exyithunder125 <gonzalesarwin82@gmail.com>
+Date:   Sun Dec 13 18:55:19 2026 +0800
+
+    Final Update
+
+ accounts/contact_rules.py                          |  17 [32m+[m
+ accounts/static/js/password.js                     | 101 [32m+++[m
+ pages/migrations/0001_initial.py                   |  47 [32m+[m
+ pages/rate_rules.py                                | 212 [32m+++++[m
+ reservations/__init__.py                           |   0
+ reservations/admin.py                              |   4 [32m+[m
+ reservations/apps.py                               |   7 [32m+[m
+ reservations/fonts/DejaVuSans-Bold.ttf             | Bin [31m0[m -> [32m708920[m bytes
+ reservations/fonts/DejaVuSans.ttf                  | Bin [31m0[m -> [32m759720[m bytes
+ reservations/holds.py                              |  57 [32m++[m
+ reservations/management/commands/expire_holds.py   |  21 [32m+[m
+ reservations/migrations/0001_initial.py            |  64 [32m++[m
+ ...rvation_base_amount_reservation_total_amount.py |  23 [32m+[m
+ .../migrations/0003_payment_bank_method.py         |  18 [32m+[m
+ reservations/migrations/0004_booking_details.py    |  18 [32m+[m
+ reservations/migrations/0005_booking_hold.py       |  23 [32m+[m
+ reservations/migrations/__init__.py                |   0
+ reservations/models.py                             | 262 [32m++++++[m
+ reservations/receipt.py                            | 377 [32m++++++++[m
+ reservations/static/css/staff.css                  | 767 [32m++++++++++++++++[m
+ reservations/static/js/staff.js                    | 125 [32m+++[m
+ reservations/templates/staff/base.html             |  70 [32m++[m
+ reservations/templates/staff/dashboard.html        | 158 [32m++++[m
+ reservations/templates/staff/front_desk.html       |  95 [32m++[m
+ reservations/templates/staff/payment_monitor.html  | 172 [32m++++[m
+ reservations/templates/staff/payments.html         | 165 [32m++++[m
+ .../templates/staff/rate_review_detail.html        |  84 [32m++[m
+ reservations/templates/staff/rate_review_list.html |  41 [32m+[m
+ .../templates/staff/reservation_detail.html        | 146 [32m+++[m
+ reservations/templates/staff/reservations.html     |  76 [32m++[m
+ reservations/templates/staff/rooms.html            |  92 [32m++[m
+ reservations/templatetags/staff_extras.py          |  19 [32m+[m
+ reservations/tests.py                              | 256 [32m++++++[m
+ reservations/urls.py                               |  31 [32m+[m
+ reservations/views.py                              | 922 [32m+++++++++++++++++++[m
+ rooms/booking.py                                   | 293 [32m+++++++[m
+ rooms/management/commands/seed_hotel.py            | 117 [32m+++[m
+ rooms/migrations/0001_initial.py                   |  28 [32m+[m
+ rooms/migrations/0002_pricing.py                   |  42 [32m+[m
+ rooms/migrations/0003_review.py                    |  32 [32m+[m
+ rooms/pricing.py                                   | 171 [32m++++[m
+ rooms/static/css/rooms.css                         | 828 [32m+++++++++++++++++[m
+ rooms/static/img/deluxe-1.jpg                      | Bin [31m0[m -> [32m702460[m bytes
+ rooms/static/img/deluxe-2.jpg                      | Bin [31m0[m -> [32m709699[m bytes
+ rooms/static/img/deluxe-3.jpg                      | Bin [31m0[m -> [32m723747[m bytes
+ rooms/static/img/deluxe-4.jpg                      | Bin [31m0[m -> [32m765925[m bytes
+ rooms/static/img/dining-alba-terrace.jpg           | Bin [31m0[m -> [32m177479[m bytes
+ rooms/static/img/dining-coconut-grove.jpg          | Bin [31m0[m -> [32m167258[m bytes
+ rooms/static/img/dining-ember-cove.jpg             | Bin [31m0[m -> [32m151451[m bytes
+ rooms/static/img/dining-swell-stone.jpg            | Bin [31m0[m -> [32m115574[m bytes
+ rooms/static/img/executive-1.jpg                   | Bin [31m0[m -> [32m767910[m bytes
+ rooms/static/img/executive-2.jpg                   | Bin [31m0[m -> [32m736443[m bytes
+ rooms/static/img/executive-3.jpg                   | Bin [31m0[m -> [32m742563[m bytes
+ rooms/static/img/executive-4.jpg                   | Bin [31m0[m -> [32m740632[m bytes
+ rooms/static/img/pay-applepay.png                  | Bin [31m0[m -> [32m8064[m bytes
+ rooms/static/img/pay-gcash.png                     | Bin [31m0[m -> [32m14602[m bytes
+ rooms/static/img/pay-mastercard.png                | Bin [31m0[m -> [32m12572[m bytes
+ rooms/static/img/pay-maya.png                      | Bin [31m0[m -> [32m20202[m bytes
+ rooms/static/img/pay-visa.png                      | Bin [31m0[m -> [32m16083[m bytes
+ rooms/static/img/premium-1.jpg                     | Bin [31m0[m -> [32m757917[m bytes
+ rooms/static/img/premium-3.jpg                     | Bin [31m0[m -> [32m731321[m bytes
+ rooms/static/img/premium-4.jpg                     | Bin [31m0[m -> [32m723990[m bytes
+ rooms/static/img/presidential-1.jpg                | Bin [31m0[m -> [32m874833[m bytes
+ rooms/static/img/presidential-2.jpg                | Bin [31m0[m -> [32m806432[m bytes
+ rooms/static/img/presidential-3.jpg                | Bin [31m0[m -> [32m445823[m bytes
+ rooms/static/img/presidential-4.jpg                | Bin [31m0[m -> [32m871979[m bytes
+ rooms/static/js/rooms.js                           | 975 [32m+++++++++++++++++++++[m
+ rooms/templates/rooms.html                         | 301 [32m+++++++[m
+ rooms/urls.py                                      |  12 [32m+[m
+ templates/account/email_confirm.html               |  43 [32m+[m
+ templates/account/password_reset.html              |  39 [32m+[m
+ templates/account/password_reset_done.html         |  21 [32m+[m
+ templates/account/password_reset_from_key.html     |  71 [32m++[m
+ .../account/password_reset_from_key_done.html      |  21 [32m+[m
+ templates/account/verification_sent.html           |  23 [32m+[m
+ templates/accounts/profile/requests.html           |  47 [32m+[m
+ templates/admin/pricing/dashboard.html             | 121 [32m+++[m
+ 77 files changed, 7655 insertions(+)

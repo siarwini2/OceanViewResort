@@ -26,6 +26,11 @@
           <h1 class="pf-name">{{ member.display_name }}</h1>
           <p class="pf-tier">{{ member.membership }} Membership</p>
           {% if updated %}<p class="pf-note" role="status">Profile updated</p>{% endif %}
+          {% if request_alerts %}
+          <a class="pf-alert" href="{% url 'accounts:profile_requests' %}" role="status">{{ request_alerts }} update{{ request_alerts|pluralize }} on your requests. See why</a>
+          {% else %}
+          <a class="pf-alert pf-alert--quiet" href="{% url 'accounts:profile_requests' %}">My Requests</a>
+          {% endif %}
         </div>
 
         <button type="button" class="pf-btn pf-btn--logout" data-action="logout">Log Out</button>
