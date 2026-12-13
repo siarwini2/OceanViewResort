@@ -1,0 +1,172 @@
+{% extends "staff/base.html" %}
+{% load staff_extras %}
+{% block title %}Payment monitoring{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>Payment monitoring</h1>
+  <p class="st-date">{{ f.start|date:"M j, Y" }}{% if f.start != f.end %} &ndash; {{ f.end|date:"M j, Y" }}{% endif %}</p>
+</div>
+
+<section class="st-card">
+  <div class="st-toolbar">
+    <nav class="st-chips st-chips--soft" aria-label="Period">
+      {% for key, label in periods %}<a class="st-chip{% if f.period == key %} is-current{% endif %}" href="?period={{ key }}">{{ label }}</a>{% endfor %}
+    </nav>
+    <a class="st-btn st-btn--ghost" href="{% url 'staff:payment_monitor_export' %}?{{ export_query }}">Download CSV</a>
+  </div>
+  <form class="st-toolbar st-mfilters" method="get">
+    <label>From <input type="date" name="from" value="{{ f.start|date:'Y-m-d' }}" /></label>
+    <label>To <input type="date" name="to" value="{{ f.end|date:'Y-m-d' }}" /></label>
+    <label>Method
+      <select name="method"><option value="">All</option>
+        {% for value, label in methods %}<option value="{{ value }}"{% if f.method == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label>Status
+      <select name="status"><option value="">All</option>
+        {% for value, label in statuses %}<option value="{{ value }}"{% if f.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label>Staff
+      <select name="staff"><option value="">Everyone</option>
+        {% for u in staff_users %}<option value="{{ u.pk }}"{% if f.staff == u.pk %} selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
+      </select></label>
+    <input type="search" name="q" value="{{ f.q }}" placeholder="Guest, code or reference" aria-label="Search" />
+    <button class="st-btn" type="submit">Apply</button>
+  </form>
+</section>
+
+<section class="st-stats" aria-label="Payment totals">
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Collected</span><span class="ov-badge">Verified</span></header>
+    <p class="ov-figure st-figure-sm">{{ collected|peso }}</p>
+    <p class="ov-foot ov-plain">{{ collected_n }} payment{{ collected_n|pluralize }}</p>
+  </article>
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Waiting to verify</span><span class="ov-badge st-badge-warn">In period</span></header>
+    <p class="ov-figure st-figure-sm">{{ pending_total|peso }}</p>
+    <p class="ov-foot ov-plain">{{ pending_n }} in this period &middot; {{ all_pending_n }} in total{% if oldest_pending %} (oldest {{ oldest_pending }}){% endif %}</p>
+  </article>
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Rejected</span><span class="ov-badge st-badge-info">In period</span></header>
+    <p class="ov-figure st-figure-sm">{{ rejected_total|peso }}</p>
+    <p class="ov-foot ov-plain">{{ rejected_n }} payment{{ rejected_n|pluralize }}</p>
+  </article>
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Needs attention</span><span class="ov-badge st-badge-warn">Now</span></header>
+    <p class="ov-figure">{{ alert_count }}</p>
+    <p class="ov-foot ov-plain">Live, not affected by the filters</p>
+  </article>
+</section>
+
+{% if alerts %}
+<section class="st-card">
+  <h2>Needs attention</h2>
+  {% for a in alerts %}
+  <div class="st-alert st-alert--{{ a.tone }}">
+    <h3>{{ a.title }}</h3>
+    <p class="st-dim">{{ a.hint }}</p>
+    <ul class="st-rowlist">
+      {% for item in a.items %}
+      <li>
+        <a class="st-strong" href="{% url 'staff:reservation_detail' item.p.reservation.pk %}">{{ item.p.reservation.guest_name }}</a>
+        <span class="st-dim">{{ item.p.reservation.code }} &middot; {{ item.p.get_method_display }}{% if item.p.reference %} {{ item.p.reference }}{% endif %} &middot; {{ item.note }}</span>
+        <span class="st-strong">{{ item.p.amount|peso }}</span>
+        {% if item.p.status == "pending" %}<a class="st-btn st-btn--ghost" href="{% url 'staff:payments' %}">Review</a>{% endif %}
+      </li>
+      {% endfor %}
+      {% for item in a.reservations %}
+      <li>
+        <a class="st-strong" href="{% url 'staff:reservation_detail' item.r.pk %}">{{ item.r.guest_name }}</a>
+        <span class="st-dim">{{ item.r.code }} &middot; {{ item.note }}</span>
+        <span class="st-strong">{{ item.r.balance|peso }}</span>
+        <a class="st-btn st-btn--ghost" href="{% url 'staff:payments' %}?reservation={{ item.r.pk }}#record">Record</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if a.more %}<p class="st-more">and {{ a.more }} more.</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="st-grid">
+  <div class="st-col">
+    <section class="st-card">
+      <h2>Payments</h2>
+      {% if page.object_list %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>When</th><th>Guest</th><th>Method</th><th>Amount</th><th>Status</th><th>Recorded by</th><th>Decided by</th></tr></thead>
+          <tbody>
+          {% for p in page.object_list %}
+            <tr>
+              <td>{{ p.created_at|date:"M j, g:i A" }}</td>
+              <td><a class="st-strong" href="{% url 'staff:reservation_detail' p.reservation.pk %}">{{ p.reservation.guest_name }}</a><span class="st-dim">{{ p.reservation.code }}</span></td>
+              <td>{{ p.get_method_display }}{% if p.reference %}<span class="st-dim">{{ p.reference }}</span>{% endif %}</td>
+              <td class="st-strong">{{ p.amount|peso }}</td>
+              <td><span class="st-pill st-{{ p.tone }}">{{ p.get_status_display }}</span>{% if p.note %}<span class="st-dim">{{ p.note }}</span>{% endif %}</td>
+              <td>{% if p.recorded_by %}{{ p.recorded_by.display_name }}{% else %}<span class="st-dim">Guest (online)</span>{% endif %}</td>
+              <td>{% if p.verified_by %}{{ p.verified_by.display_name }}<span class="st-dim">{{ p.verified_at|date:"M j, g:i A" }}</span>{% else %}<span class="st-dim">&mdash;</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page.paginator.num_pages > 1 %}
+      <nav class="st-pager" aria-label="Pages">
+        {% if page.has_previous %}<a class="st-btn st-btn--ghost" href="?{{ base_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="st-btn st-btn--ghost" href="?{{ base_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <p class="st-empty">No payments match these filters.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="st-col">
+    <section class="st-card">
+      <h2>By staff</h2>
+      {% if staff_rows %}
+      <div class="st-body">
+        <table class="st-mini">
+          <thead><tr><th>Name</th><th>Took</th><th>Verified</th><th>Rej.</th></tr></thead>
+          <tbody>
+          {% for s in staff_rows %}
+            <tr>
+              <td class="st-strong">{{ s.name }}</td>
+              <td>{{ s.recorded_amt|peso }}<span class="st-dim"> &times;{{ s.recorded }}</span></td>
+              <td>{{ s.verified_amt|peso }}<span class="st-dim"> &times;{{ s.verified }}</span></td>
+              <td>{{ s.rejected }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <p class="st-dim">Took = payments the person recorded (cash, card, or typed in). Verified = payments they confirmed.</p>
+      </div>
+      {% else %}<p class="st-empty">No activity.</p>{% endif %}
+    </section>
+
+    <section class="st-card">
+      <h2>By method</h2>
+      {% if method_rows %}
+      <ul class="st-bars">
+        {% for m in method_rows %}
+        <li><span>{{ m.label }}</span><span class="st-bar"><i style="width:{{ m.pct }}%"></i></span><strong>{{ m.amount|peso }}</strong></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="st-empty">Nothing collected.</p>{% endif %}
+    </section>
+
+    <section class="st-card">
+      <h2>Collected per day</h2>
+      <ul class="st-bars">
+        {% for d in trend %}
+        <li><span>{{ d.day|date:"M j" }}</span><span class="st-bar"><i style="width:{{ d.pct }}%"></i></span><strong>{{ d.amount|peso }}</strong></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

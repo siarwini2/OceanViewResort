@@ -1,0 +1,84 @@
+{% extends "staff/base.html" %}
+{% block title %}Special Rates #{{ item.pk }}{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>{{ item.rates|join:", " }}</h1>
+  <a class="st-btn st-btn--ghost" href="{% url 'pages:rate_review_list' %}">&larr; All requests</a>
+</div>
+
+{% if error %}<ul class="st-messages" role="alert"><li class="error">{{ error }}</li></ul>{% endif %}
+
+<div class="st-grid">
+  <div class="st-col">
+    <section class="st-card">
+      <h2>What the guest typed</h2>
+      <div class="st-body">
+        <div class="st-titleline">
+          <p class="st-big-name">{{ item.guest.display_name }}</p>
+          <span class="st-pill {% if item.status == 'valid' %}st-ok{% elif item.status == 'invalid' %}st-bad{% else %}st-warn{% endif %}">{{ item.get_status_display }}</span>
+        </div>
+        <dl class="st-dl">
+          <div><dt>Account email</dt><dd>{{ item.guest.email|default:"-" }}</dd></div>
+          {% if item.guest.birth_date %}<div><dt>Account birth date</dt><dd>{{ item.guest.birth_date|date:"M j, Y" }}</dd></div>{% endif %}
+          <div><dt>Sent</dt><dd>{{ item.created_at|date:"M j, Y g:i A" }}</dd></div>
+          {% for label, value in details %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+        </dl>
+        <p class="st-note"><strong>Reminder:</strong> this check uses the uploaded copy only. The guest must still show the original, valid proof at check-in, or the standard rate applies.</p>
+      </div>
+    </section>
+
+    <section class="st-card">
+      <h2>Uploaded proof</h2>
+      <div class="st-body">
+        {% for p in proofs %}
+          <p><strong>{{ p.label }}</strong> <span class="st-dim">{{ p.filename }}</span></p>
+          {% if p.content_type == "application/pdf" %}
+            <iframe src="{% url 'pages:rate_proof' p.pk %}" title="{{ p.label }}" style="width:100%;height:440px;border:1px solid #d5e2ec;border-radius:8px"></iframe>
+          {% else %}
+            <img src="{% url 'pages:rate_proof' p.pk %}" alt="{{ p.label }}" style="max-width:100%;max-height:440px;border:1px solid #d5e2ec;border-radius:8px" />
+          {% endif %}
+        {% empty %}
+          <p class="st-empty">No upload was needed for this rate. Check the details only.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="st-col">
+    {% if item.status != "pending" %}
+    <section class="st-card">
+      <h2>Decision</h2>
+      <div class="st-body">
+        <p>Marked <strong>{{ item.get_status_display|lower }}</strong> by {{ item.reviewed_by.display_name|default:"staff" }} on {{ item.reviewed_at|date:"M j, g:i A" }}.</p>
+        {% if item.staff_note %}<p class="st-note"><strong>Note:</strong> {{ item.staff_note }}</p>{% endif %}
+        {% if item.status == "valid" %}
+          {% if item.proof_seen_at_checkin %}
+            <p><span class="st-pill st-ok">Original proof shown at check-in</span></p>
+          {% else %}
+            <form method="post" action="{% url 'pages:rate_review_decide' item.pk %}">{% csrf_token %}
+              <input type="hidden" name="action" value="checkin" />
+              <button class="st-btn st-btn--ok" type="submit">Guest showed the original proof at check-in</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="st-card">
+      <h2>{% if item.status == "pending" %}Your decision{% else %}Change the decision{% endif %}</h2>
+      <div class="st-body st-stackform">
+        <form method="post" action="{% url 'pages:rate_review_decide' item.pk %}">{% csrf_token %}
+          <label for="note">Note (required if not valid)</label>
+          <textarea id="note" name="staff_note" rows="4" style="width:100%">{{ item.staff_note }}</textarea>
+          <p class="st-actions">
+            <button class="st-btn st-btn--ok" type="submit" name="action" value="valid">Mark as valid</button>
+            <button class="st-btn st-btn--bad" type="submit" name="action" value="invalid">Mark as not valid</button>
+          </p>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% load static staff_extras %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Staff{% endblock %} | Ocean View Resort</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Marcellus&display=swap" />
+  <link rel="stylesheet" href="{% static 'css/ov-admin.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/staff.css' %}" />
+</head>
+<body class="staff-portal" data-live-url="{% url 'staff:live' %}" data-live-token="{{ live.token }}" data-live-latest="{{ live.latest.id|default:0 }}">
+<div id="container">
+
+  <header id="header">
+    <div id="site-name">
+      <a href="{% url 'staff:dashboard' %}" class="ov-brand" aria-label="Ocean View Staff Portal">
+        <img class="ov-logo" src="{% static 'img/logo-ov.png' %}" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false" />
+        <span class="ov-name" hidden>Ocean View</span>
+        <span class="st-role">Staff Portal</span>
+      </a>
+    </div>
+
+    <form class="ov-search" action="{% url 'staff:reservations' %}" method="get" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+      <input type="search" name="q" placeholder="Search guest, reservation code or room" aria-label="Search reservations" />
+    </form>
+
+    <div id="user-tools">
+      <span class="ov-avatar">
+        {% if user.photo %}<img src="{{ user.photo }}" alt="" />{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" /><path d="M4.5 21c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5Z" /></svg>{% endif %}
+      </span>
+      <span class="ov-who">
+        <strong>{{ user.display_name|default:user.get_username }}</strong>
+        <small>{{ user.get_role_display }}</small>
+      </span>
+      <form id="logout-form" method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+      </form>
+    </div>
+
+    <nav class="ov-tabs" aria-label="Staff sections">
+      <a class="ov-tab" href="{% url 'staff:dashboard' %}"{% if active == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+      <a class="ov-tab" href="{% url 'staff:reservations' %}"{% if active == 'reservations' %} aria-current="page"{% endif %}>Reservations<em class="st-count" data-live-count="pending_bookings"{% if not nav.pending_bookings %} hidden{% endif %}>{{ nav.pending_bookings }}</em></a>
+      <a class="ov-tab" href="{% url 'staff:front_desk' %}"{% if active == 'front_desk' %} aria-current="page"{% endif %}>Check-in / Check-out</a>
+      <a class="ov-tab" href="{% url 'staff:rooms' %}"{% if active == 'rooms' %} aria-current="page"{% endif %}>Rooms</a>
+      <a class="ov-tab" href="{% url 'staff:payments' %}"{% if active == 'payments' %} aria-current="page"{% endif %}>Payments<em class="st-count" data-live-count="pending_payments"{% if not nav.pending_payments %} hidden{% endif %}>{{ nav.pending_payments }}</em></a>
+      <a class="ov-tab" href="{% url 'pages:rate_review_list' %}"{% if active == 'special_rates' %} aria-current="page"{% endif %}>Special Rates</a>
+
+    </nav>
+  </header>
+
+  <main class="main">
+    <div id="content">
+      {% if messages %}
+      <ul class="st-messages" role="status">
+        {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+</div>
+<script src="{% static 'js/staff.js' %}"></script>
+</body>
+</html>

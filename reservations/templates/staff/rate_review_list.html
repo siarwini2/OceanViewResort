@@ -1,0 +1,41 @@
+{% extends "staff/base.html" %}
+{% block title %}Special Rates{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>Special Rates</h1>
+</div>
+
+<nav class="st-chips" aria-label="Filter by status">
+  {% for value, label, count in tabs %}
+  <a class="st-chip{% if value == status %} is-current{% endif %}" href="?status={{ value }}">{{ label }} <em>{{ count }}</em></a>
+  {% endfor %}
+</nav>
+
+<section class="st-card">
+  <h2>Rate requests</h2>
+  {% if rows %}
+  <div class="st-scroll">
+    <table class="st-table">
+      <thead><tr><th>Guest</th><th>Rate</th><th>Sent</th><th>Status</th><th class="st-right">Actions</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><a class="st-strong" href="{% url 'pages:rate_review_detail' r.pk %}">{{ r.guest.display_name }}</a><span class="st-dim">{{ r.guest.email|default:"no email" }}</span></td>
+          <td>{{ r.rates|join:", " }}</td>
+          <td>{{ r.created_at|date:"M j, g:i A" }}</td>
+          <td>
+            <span class="st-pill {% if r.status == 'valid' %}st-ok{% elif r.status == 'invalid' %}st-bad{% else %}st-warn{% endif %}">{{ r.get_status_display }}</span>
+            {% if r.status == "valid" and r.proof_seen_at_checkin %}<span class="st-dim">original shown at check-in</span>{% endif %}
+          </td>
+          <td class="st-right st-actions"><a class="st-btn st-btn--ghost" href="{% url 'pages:rate_review_detail' r.pk %}">Check</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="st-empty">Nothing here.</p>
+  {% endif %}
+</section>
+{% endblock %}

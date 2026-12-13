@@ -1,0 +1,95 @@
+{% extends "staff/base.html" %}
+{% load staff_extras %}
+{% block title %}Check-in / Check-out{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>Check-in / Check-out</h1>
+  <p class="st-date">{{ today|date:"l, F j" }}</p>
+</div>
+
+<section class="st-card">
+  <h2>Ready to check in</h2>
+  {% if arrivals %}
+  <div class="st-scroll">
+    <table class="st-table">
+      <thead><tr><th>Guest</th><th>Suite</th><th>Stay</th><th>Payment</th><th class="st-right">Assign room &amp; check in</th></tr></thead>
+      <tbody>
+      {% for r in arrivals %}
+        <tr>
+          <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }} &middot; {{ r.guests }} guest{{ r.guests|pluralize }}</span></td>
+          <td>{{ r.get_suite_display }}{% if r.room %}<span class="st-dim">Room {{ r.room.number }} reserved{% if not r.room_ready %} &middot; {{ r.room.get_status_display|lower }} now{% endif %}</span>{% endif %}</td>
+          <td>{{ r.check_in|date:"M j" }} &ndash; {{ r.check_out|date:"M j" }}<span class="st-dim">{{ r.nights }} night{{ r.nights|pluralize }}</span></td>
+          <td><span class="st-pill st-{{ r.payment_tone }}">{{ r.payment_label }}</span>{% if r.balance %}<span class="st-dim">{{ r.balance|peso }} due</span>{% endif %}</td>
+          <td class="st-right">
+            <form class="st-inline" method="post" action="{% url 'staff:reservation_check_in' r.pk %}">{% csrf_token %}
+              <select name="room" required aria-label="Room for {{ r.guest_name }}">
+                <option value="">{% if r.free_rooms %}Choose room{% else %}None available{% endif %}</option>
+                {% for room in r.free_rooms %}<option value="{{ room.pk }}"{% if room.pk == r.room_id %} selected{% endif %}>Room {{ room.number }}{% if room.pk == r.room_id %} (booked){% endif %}</option>{% endfor %}
+              </select>
+              <button class="st-btn" type="submit"{% if not r.free_rooms %} disabled{% endif %}>Check in</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="st-empty">No confirmed guests are waiting to check in.{% if later %} {{ later }} more arrive{{ later|pluralize:"s," }} on a later date.{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="st-card">
+  <h2>In house</h2>
+  {% if in_house %}
+  <div class="st-scroll">
+    <table class="st-table">
+      <thead><tr><th>Guest</th><th>Room</th><th>Check-out</th><th>Balance</th><th class="st-right"></th></tr></thead>
+      <tbody>
+      {% for r in in_house %}
+        <tr>
+          <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }}</span></td>
+          <td>{% if r.room %}Room {{ r.room.number }}{% else %}-{% endif %}<span class="st-dim">{{ r.get_suite_display }}</span></td>
+          <td>{{ r.check_out|date:"D, M j" }}{% if r.check_out == today %} <span class="st-pill st-warn">Today</span>{% elif r.check_out < today %} <span class="st-pill st-bad">Overdue</span>{% endif %}</td>
+          <td>{% if r.balance %}<span class="st-pill st-bad">{{ r.balance|peso }} due</span>{% else %}<span class="st-pill st-ok">Settled</span>{% endif %}</td>
+          <td class="st-right st-actions">
+            {% if r.balance %}
+            <a class="st-btn st-btn--ghost" href="{% url 'staff:payments' %}?reservation={{ r.pk }}">Record payment</a>
+            {% else %}
+            <form method="post" action="{% url 'staff:reservation_check_out' r.pk %}" data-confirm="Check out {{ r.guest_name }}?">{% csrf_token %}
+              <button class="st-btn" type="submit">Check out</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="st-empty">Nobody is checked in right now.</p>
+  {% endif %}
+</section>
+
+<section class="st-card">
+  <h2>Rooms being cleaned</h2>
+  {% if cleaning %}
+  <ul class="st-rowlist">
+    {% for room in cleaning %}
+    <li>
+      <div><strong>Room {{ room.number }}</strong><span class="st-dim">{{ room.get_suite_display }}</span></div>
+      <form method="post" action="{% url 'staff:room_status' room.pk %}">{% csrf_token %}
+        <input type="hidden" name="status" value="available" />
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <button class="st-btn st-btn--ok" type="submit">Mark available</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="st-empty">No rooms are waiting to be cleaned.</p>
+  {% endif %}
+  <p class="st-more">Checking a guest in sets the room to Occupied. Checking out sets it to Cleaning. Change any status by hand on the <a href="{% url 'staff:rooms' %}">Rooms</a> page.</p>
+</section>
+{% endblock %}

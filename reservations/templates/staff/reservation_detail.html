@@ -1,0 +1,146 @@
+{% extends "staff/base.html" %}
+{% load staff_extras %}
+{% block title %}{{ r.code }}{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>{{ r.code }}</h1>
+  <a class="st-btn st-btn--ghost" href="{% url 'staff:reservations' %}">&larr; All reservations</a>
+</div>
+
+<div class="st-grid">
+  <div class="st-col">
+    <section class="st-card">
+      <h2>Reservation</h2>
+      <div class="st-body">
+        <div class="st-titleline">
+          <p class="st-big-name">{{ r.guest_name }}</p>
+          <span class="st-pill st-{{ r.tone }}">{{ r.get_status_display }}</span>
+        </div>
+        <dl class="st-dl">
+          <div><dt>Email</dt><dd>{{ r.guest_email|default:"-" }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ r.guest_phone|default:"-" }}</dd></div>
+          <div><dt>Suite</dt><dd>{{ r.get_suite_display }}</dd></div>
+          <div><dt>Room</dt><dd>{% if r.room %}Room {{ r.room.number }}{% if r.can_check_in %} <span class="st-dim">(reserved for this stay)</span>{% endif %}{% else %}Not assigned yet{% endif %}</dd></div>
+          <div><dt>Check-in</dt><dd>{{ r.check_in|date:"D, M j, Y" }}</dd></div>
+          <div><dt>Check-out</dt><dd>{{ r.check_out|date:"D, M j, Y" }}</dd></div>
+          <div><dt>Nights</dt><dd>{{ r.nights }}</dd></div>
+          <div><dt>Guests</dt><dd>{{ r.guests }}</dd></div>
+          <div><dt>Booked on</dt><dd>{{ r.created_at|date:"M j, Y g:i A" }}</dd></div>
+          {% if r.on_hold %}<div><dt>Room held until</dt><dd>{{ r.hold_expires_at|date:"g:i A" }} <span class="st-dim">({{ r.hold_minutes_left }} min left. Verify the payment before then, or the room goes back on sale.)</span></dd></div>{% endif %}
+          {% if r.checked_in_at %}<div><dt>Checked in</dt><dd>{{ r.checked_in_at|date:"M j, g:i A" }}</dd></div>{% endif %}
+          {% if r.checked_out_at %}<div><dt>Checked out</dt><dd>{{ r.checked_out_at|date:"M j, g:i A" }}</dd></div>{% endif %}
+          {% if r.handled_by %}<div><dt>Last handled by</dt><dd>{{ r.handled_by.display_name }}</dd></div>{% endif %}
+        </dl>
+        {% if r.special_requests %}<p class="st-note"><strong>Guest request:</strong> {{ r.special_requests }}</p>{% endif %}
+        {% if r.staff_note %}<p class="st-note"><strong>Staff note:</strong> {{ r.staff_note }}</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="st-card">
+      <h2>Payments</h2>
+      {% if payments %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>Method</th><th>Amount</th><th>Reference</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+          {% for p in payments %}
+            <tr>
+              <td>{{ p.get_method_display }}</td>
+              <td class="st-strong">{{ p.amount|peso }}</td>
+              <td>{{ p.reference|default:"-" }}</td>
+              <td><span class="st-pill st-{{ p.tone }}">{{ p.get_status_display }}</span></td>
+              <td>{{ p.created_at|date:"M j, g:i A" }}</td>
+              <td class="st-right st-actions">
+                {% if p.status == "pending" %}
+                <form method="post" action="{% url 'staff:payment_verify' p.pk %}">{% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <button class="st-btn st-btn--ok" type="submit">Verify</button>
+                </form>
+                <form method="post" action="{% url 'staff:payment_reject' p.pk %}" data-prompt="Why is this payment rejected?">{% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <input type="hidden" name="reason" value="" />
+                  <button class="st-btn st-btn--bad" type="submit">Reject</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="st-empty">No payments recorded yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="st-col">
+    <section class="st-card">
+      <h2>Bill</h2>
+      <div class="st-body">
+        <dl class="st-dl st-dl--stack">
+          <div><dt>Rate</dt><dd>{{ r.rate|peso }} &times; {{ r.nights }} night{{ r.nights|pluralize }}</dd></div>
+          <div><dt>Total</dt><dd class="st-strong">{{ r.total|peso }}</dd></div>
+          <div><dt>Paid (verified)</dt><dd>{{ r.amount_paid|peso }}</dd></div>
+          {% if r.amount_pending %}<div><dt>Waiting to be verified</dt><dd>{{ r.amount_pending|peso }}</dd></div>{% endif %}
+          <div><dt>Balance</dt><dd class="st-strong">{{ r.balance|peso }}</dd></div>
+        </dl>
+        <p><span class="st-pill st-{{ r.payment_tone }}">{{ r.payment_label }}</span></p>
+      </div>
+    </section>
+
+    <section class="st-card">
+      <h2>Actions</h2>
+      <div class="st-body st-stackform">
+        {% if r.can_confirm %}
+        <form method="post" action="{% url 'staff:reservation_confirm' r.pk %}">{% csrf_token %}
+          <button class="st-btn st-btn--ok st-wide" type="submit">Confirm booking</button>
+        </form>
+        {% endif %}
+
+        {% if r.can_check_in %}
+        <form method="post" action="{% url 'staff:reservation_check_in' r.pk %}">{% csrf_token %}
+          <label for="room">Assign a {{ r.get_suite_display }}</label>
+          <select id="room" name="room" required>
+            <option value="">{% if free_rooms %}Choose a room{% else %}No room available{% endif %}</option>
+            {% for room in free_rooms %}<option value="{{ room.pk }}"{% if room.pk == r.room_id %} selected{% endif %}>Room {{ room.number }}{% if room.pk == r.room_id %} (booked){% endif %}</option>{% endfor %}
+          </select>
+          <button class="st-btn st-wide" type="submit">Check in</button>
+        </form>
+        {% endif %}
+
+        {% if r.can_check_out %}
+        <form method="post" action="{% url 'staff:reservation_check_out' r.pk %}" data-confirm="Check out {{ r.guest_name }}?">{% csrf_token %}
+          <button class="st-btn st-wide" type="submit">Check out</button>
+        </form>
+        {% endif %}
+
+        {% if r.can_reject %}
+        <form method="post" action="{% url 'staff:reservation_reject' r.pk %}">{% csrf_token %}
+          <label for="reject_reason">Reason (optional)</label>
+          <input id="reject_reason" type="text" name="reason" maxlength="255" />
+          <button class="st-btn st-btn--bad st-wide" type="submit">Reject booking</button>
+        </form>
+        {% endif %}
+
+        {% if r.can_cancel %}
+        <form method="post" action="{% url 'staff:reservation_cancel' r.pk %}" data-confirm="Cancel {{ r.code }}?">{% csrf_token %}
+          <label for="cancel_reason">Reason (optional)</label>
+          <input id="cancel_reason" type="text" name="reason" maxlength="255" />
+          <button class="st-btn st-btn--bad st-wide" type="submit">Cancel reservation</button>
+        </form>
+        {% endif %}
+
+        {% if not r.can_confirm and not r.can_check_in and not r.can_check_out and not r.can_cancel %}
+        <p class="st-dim">This reservation is {{ r.get_status_display|lower }}. No actions left.</p>
+        {% endif %}
+
+        {% if r.status != "rejected" and r.status != "cancelled" %}
+        <a class="st-btn st-btn--ghost st-wide" href="{% url 'staff:payments' %}?reservation={{ r.pk }}">Record a payment</a>
+        {% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "accounts/profile/profile_base.html" %}
+{% load static account %}
+
+{% block title %}Confirm Email{% endblock %}
+
+{% block content %}
+    <style>
+      .fp-card { max-width: 640px; }
+      .fp-note { text-align: center; margin: clamp(1.2rem, 4vh, 2.2rem) auto 0; max-width: 30rem; min-height: 0; font-size: 1rem; line-height: 1.6; }
+      .fp-note a { color: inherit; }
+      .fp-actions { display: flex; justify-content: center; margin-top: clamp(1.6rem, 6vh, 3rem); }
+      .fp-actions form { display: contents; }
+      .fp-actions .rp-confirm { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: linear-gradient(180deg, #1f93d8, #1478b8); border-color: rgba(140, 205, 250, .55); min-width: 143px; min-height: 35px; }
+    </style>
+
+    <section class="pf-card pf-card--tall fp-card" aria-labelledby="ce-title">
+      <h1 class="pf-heading pf-heading--center" id="ce-title">Confirm Email</h1>
+
+      {% if confirmation %}
+        {% if can_confirm %}
+          {% user_display confirmation.email_address.user as user_display %}
+          <p class="rp-msg fp-note">Please confirm that <strong>{{ confirmation.email_address.email }}</strong> is the email address for <strong>{{ user_display }}</strong>.</p>
+          <div class="fp-actions">
+            <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+              {% csrf_token %}
+              {{ redirect_field }}
+              <button type="submit" class="pf-btn rp-confirm">Confirm</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="rp-msg is-bad fp-note" role="alert">This email address has already been confirmed by a different account, so it can't be used here.</p>
+          <div class="fp-actions">
+            <a class="pf-btn rp-confirm" href="{% url 'account_login' %}">Back to Login</a>
+          </div>
+        {% endif %}
+      {% else %}
+        <p class="rp-msg is-bad fp-note" role="alert">This confirmation link has expired or is not valid. Please log in to request a new one.</p>
+        <div class="fp-actions">
+          <a class="pf-btn rp-confirm" href="{% url 'account_login' %}">Go to Login</a>
+        </div>
+      {% endif %}
+    </section>
+{% endblock %}

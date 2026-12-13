@@ -1,0 +1,76 @@
+{% extends "staff/base.html" %}
+{% load staff_extras %}
+{% block title %}Reservations{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>Reservations</h1>
+  <form class="st-filter" method="get">
+    <input type="hidden" name="status" value="{{ status }}" />
+    <input type="search" name="q" value="{{ q }}" placeholder="Guest, code, phone or room" aria-label="Search reservations" />
+    <button class="st-btn" type="submit">Search</button>
+    {% if q %}<a class="st-btn st-btn--ghost" href="?status={{ status }}">Clear</a>{% endif %}
+  </form>
+</div>
+
+<nav class="st-chips" aria-label="Filter by status">
+  {% for t in tabs %}
+  <a class="st-chip{% if t.current %} is-current{% endif %}" href="?status={{ t.key }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{{ t.label }} <em>{{ t.count }}</em></a>
+  {% endfor %}
+</nav>
+
+<section class="st-card">
+  <h2>Guest reservations</h2>
+  {% if page.object_list %}
+  <div class="st-scroll">
+    <table class="st-table">
+      <thead><tr><th>Guest</th><th>Suite / room</th><th>Stay</th><th>Status</th><th>Payment</th><th class="st-right">Actions</th></tr></thead>
+      <tbody>
+      {% for r in page.object_list %}
+        <tr>
+          <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }} &middot; {{ r.guests }} guest{{ r.guests|pluralize }}</span></td>
+          <td>{{ r.get_suite_display }}<span class="st-dim">{% if r.room %}Room {{ r.room.number }}{% else %}No room yet{% endif %}</span></td>
+          <td>{{ r.check_in|date:"M j, Y" }} &ndash; {{ r.check_out|date:"M j" }}<span class="st-dim">{{ r.nights }} night{{ r.nights|pluralize }} &middot; {{ r.total|peso }}</span></td>
+          <td><span class="st-pill st-{{ r.tone }}">{{ r.get_status_display }}</span>{% if r.on_hold %}<span class="st-dim">held {{ r.hold_minutes_left }} min</span>{% endif %}</td>
+          <td><span class="st-pill st-{{ r.payment_tone }}">{{ r.payment_label }}</span>{% if r.amount_pending %}<span class="st-dim">{{ r.amount_pending|peso }} to verify</span>{% endif %}</td>
+          <td class="st-right st-actions">
+            {% if r.can_confirm %}
+            <form method="post" action="{% url 'staff:reservation_confirm' r.pk %}">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+              <button class="st-btn st-btn--ok" type="submit">Confirm</button>
+            </form>
+            {% endif %}
+            {% if r.can_reject %}
+            <form method="post" action="{% url 'staff:reservation_reject' r.pk %}" data-prompt="Reason for rejecting (optional)">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+              <input type="hidden" name="reason" value="" />
+              <button class="st-btn st-btn--bad" type="submit">Reject</button>
+            </form>
+            {% endif %}
+            {% if r.can_cancel and not r.can_reject %}
+            <form method="post" action="{% url 'staff:reservation_cancel' r.pk %}" data-prompt="Reason for cancelling (optional)">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+              <input type="hidden" name="reason" value="" />
+              <button class="st-btn st-btn--bad" type="submit">Cancel</button>
+            </form>
+            {% endif %}
+            <a class="st-btn st-btn--ghost" href="{% url 'staff:reservation_detail' r.pk %}">View</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="st-pager" aria-label="Pages">
+    {% if page.has_previous %}<a class="st-btn st-btn--ghost" href="?{{ base_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="st-btn st-btn--ghost" href="?{{ base_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <p class="st-empty">No reservations match this view.</p>
+  {% endif %}
+</section>
+{% endblock %}

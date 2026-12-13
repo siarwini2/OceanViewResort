@@ -1,0 +1,121 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{# The admin "Pricing" tab: dynamic pricing cards, price calendar, rules and base room rates. #}
+
+{% block bodyclass %}{{ block.super }} ov-pricing-page{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<section class="ov-overview ov-pricing" aria-label="Dynamic pricing overview">
+
+  <article class="ov-card ov-rules-card">
+    <div class="ov-rules-cols">
+      <div>
+        <span class="ov-label">Peak season</span>
+        {% for rule in peak_rules %}
+        <div class="ov-rule-line" title="{{ rule.name }}">
+          <p class="ov-figure ov-figure-sm">+{{ rule.percent|floatformat:"-2" }}%</p>
+          <span class="ov-pill {% if rule.is_active %}is-on{% else %}is-off{% endif %}">{% if rule.is_active %}Dynamic active{% else %}Dynamic inactive{% endif %}</span>
+        </div>
+        {% empty %}<p class="ov-foot ov-plain">No peak season rules yet.</p>{% endfor %}
+      </div>
+      <div>
+        <span class="ov-label">Holidays</span>
+        {% for rule in holiday_rules %}
+        <div class="ov-rule-line" title="{{ rule.name }}">
+          <p class="ov-figure ov-figure-sm">+{{ rule.percent|floatformat:"-2" }}%</p>
+          <span class="ov-pill {% if rule.is_active %}is-on{% else %}is-off{% endif %}">{% if rule.is_active %}Dynamic active{% else %}Dynamic inactive{% endif %}</span>
+        </div>
+        {% empty %}<p class="ov-foot ov-plain">No holiday rules yet.</p>{% endfor %}
+      </div>
+    </div>
+  </article>
+
+  <article class="ov-card ov-lift-card">
+    <header>
+      <span class="ov-label">Dynamic yield lift</span>
+      <span class="ov-pill {% if any_active %}is-on{% else %}is-off{% endif %}">{% if any_active %}Dynamic active{% else %}Dynamic inactive{% endif %}</span>
+    </header>
+    <p class="ov-figure">+&#8369;{{ lift_amount }}</p>
+    <p class="ov-foot">Est. +{{ lift_percent }}% revenue lift{% if top_peak %} (peak +{{ top_peak|floatformat:"-2" }}%){% endif %}</p>
+    <p class="ov-foot ov-plain">{{ lift_bookings }} booking{{ lift_bookings|pluralize }} priced above the base rate</p>
+  </article>
+
+  <aside class="ov-card ov-calendar ov-price-cal" aria-label="Price calendar">
+    <span class="ov-label">Price calendar</span>
+    <div class="ov-cal-head">
+      <span class="ov-cal-month">{{ cal_month }}</span>
+      <span class="ov-cal-year">{{ cal_year }}</span>
+    </div>
+    <div class="ov-cal-nav">
+      <a href="?month={{ cal_prev }}" aria-label="Previous month">&lsaquo; Prev</a>
+      <a href="{% url 'admin:rooms_pricingrule_changelist' %}">Today</a>
+      <a href="?month={{ cal_next }}" aria-label="Next month">Next &rsaquo;</a>
+    </div>
+    <div class="ov-cal-grid">
+      <span class="ov-cal-dow">Su</span><span class="ov-cal-dow">Mo</span><span class="ov-cal-dow">Tu</span><span class="ov-cal-dow">We</span><span class="ov-cal-dow">Th</span><span class="ov-cal-dow">Fr</span><span class="ov-cal-dow">Sa</span>
+      {% for cell in cal_cells %}{% if cell %}<span class="ov-cal-day{% if cell.today %} is-today{% endif %}{% if cell.kind == 'holiday' %} is-holiday{% elif cell.kind == 'peak' %} is-peak{% endif %}{% if cell.kind and not cell.active %} is-paused{% endif %}"{% if cell.title %} title="{{ cell.title }}{% if not cell.active %} (inactive){% endif %}"{% endif %}>{{ cell.day|stringformat:"02d" }}</span>{% else %}<span></span>{% endif %}{% endfor %}
+    </div>
+    <footer class="ov-cal-legend">
+      <span><i class="dot is-holiday"></i>Special holiday</span>
+      <span><i class="dot is-peak"></i>Peak season</span>
+    </footer>
+  </aside>
+</section>
+
+<section class="ov-panels">
+  <div class="module ov-panel">
+    <h2>Pricing rules{% if can_add %}<a class="ov-panel-add" href="{% url 'admin:rooms_pricingrule_add' %}">+ Add rule</a>{% endif %}</h2>
+    <div class="ov-table-wrap">
+      <table class="ov-rules-table">
+        <thead><tr><th>Rule</th><th>Type</th><th>Increase</th><th>Dates</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for rule in rules %}
+          <tr>
+            <td><a href="{% url 'admin:rooms_pricingrule_change' rule.pk %}">{{ rule.name }}</a></td>
+            <td>{{ rule.get_kind_display }}</td>
+            <td>+{{ rule.percent|floatformat:"-2" }}%</td>
+            <td>{{ rule.start_date|date:"M j, Y" }}{% if rule.end_date != rule.start_date %} &ndash; {{ rule.end_date|date:"M j, Y" }}{% endif %}{% if rule.repeat_yearly %} <small>(every year)</small>{% endif %}</td>
+            <td><span class="ov-pill {% if rule.is_active %}is-on{% else %}is-off{% endif %}">{% if rule.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+            <td class="ov-actions">
+              {% if can_change %}
+              <form method="post" action="{% url 'admin:rooms_pricingrule_toggle' rule.pk %}">{% csrf_token %}<button type="submit" class="ov-btn-small">{% if rule.is_active %}Turn off{% else %}Turn on{% endif %}</button></form>
+              <a class="ov-btn-small" href="{% url 'admin:rooms_pricingrule_change' rule.pk %}">Edit</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="ov-empty">No pricing rules yet. Add a peak season or holiday rule to start.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="ov-note">When two active rules cover the same night, the bigger increase applies. They are never added together.</p>
+  </div>
+
+  <div class="module ov-panel">
+    <h2>Room prices</h2>
+    <form method="post" action="{% url 'admin:rooms_pricingrule_base_rates' %}">
+      {% csrf_token %}
+      <div class="ov-table-wrap">
+        <table class="ov-rules-table">
+          <thead><tr><th>Suite</th><th>Base rate / night</th><th>Price tonight</th></tr></thead>
+          <tbody>
+          {% for row in rate_rows %}
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>&#8369; <input type="number" name="rate_{{ row.key }}" value="{{ row.base }}" min="1" max="1000000" step="1" required class="ov-rate-input"{% if not can_change %} disabled{% endif %} aria-label="{{ row.label }} base rate" /></td>
+              <td>&#8369;{{ row.today|floatformat:"0g" }}{% if row.uplift %} <span class="ov-pill is-on">Dynamic</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if can_change %}<p class="ov-panel-foot"><button type="submit" class="default">Save base rates</button></p>{% endif %}
+    </form>
+    <p class="ov-note">These rates feed the Rooms page, the booking form, the staff portal and every new reservation. Existing reservations keep the price they were booked at.</p>
+  </div>
+</section>
+{% endblock %}

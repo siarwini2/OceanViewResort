@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Room and suites at Ocean View Resort and Beach – Batangas" />
+  <title>Room & Suites | Ocean View</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/rooms.css' %}?v=8" />
+  <link rel="stylesheet" href="{% static 'css/profile.css' %}?v=1" />
+</head>
+<body>
+
+  <!-- Side nav: icons only until the mouse is on it, then it expands -->
+  <nav class="side-nav" id="side-nav" aria-label="Main navigation">
+    <a class="side-brand" href="{% url 'pages:home' %}" aria-label="Ocean View main page">
+      <img class="side-logo" src="{% static 'img/logo-ov.jpg' %}" alt="" />
+      <span class="side-brand-text">Ocean View</span>
+    </a>
+
+    <div class="side-links">
+      <a class="side-link" href="{% url 'pages:welcome' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
+        <span class="side-label">Home</span>
+      </a>
+      <a class="side-link is-current" href="{% url 'rooms' %}" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8"/><path d="M3 14h18v4"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg>
+        <span class="side-label">Room &amp; Suites</span>
+      </a>
+      <a class="side-link" href="{% url 'pages:amenities' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 2.8 4 6.2 0 12-4-5.8-3-9.2 0-12Z"/><path d="M11 16C6.5 16 3.5 13 4 8.5 8.5 9 11.5 11.5 11 16Z"/><path d="M13 16c4.5 0 7.5-3 7-7.5C15.5 9 12.5 11.5 13 16Z"/><path d="M5 19.5c4.6 2.4 9.4 2.4 14 0"/></svg>
+        <span class="side-label">Amenities</span>
+      </a>
+      <a class="side-link" href="{% url 'pages:special_rates' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8L12 3.5Z"/></svg>
+        <span class="side-label">Special Rates</span>
+      </a>
+      <a class="side-link" href="{% url 'pages:location' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.8 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.2 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span class="side-label">Location</span>
+      </a>
+      <a class="side-link" href="{% url 'pages:gallery' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></svg>
+        <span class="side-label">Gallery</span>
+      </a>
+    </div>
+
+  <!-- Profile: bottom of the side nav -->
+  <a class="side-link side-profile" href="{% url 'accounts:profile' %}" aria-label="Profile">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.2c1.4-2.3 3.4-3.2 5.8-3.2s4.4.9 5.8 3.2"/></svg>
+    <span class="side-label">Profile</span>
+  </a>
+  </nav>
+
+  <main class="stage">
+    <a class="back-btn" id="backBtn" href="{% url 'pages:welcome' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Back
+    </a>
+
+    {# Every screen of Room & Suites is drawn here by rooms.js #}
+    <div class="view-host" id="view"
+         data-img-base="{% static 'img/' %}"
+         data-rates-url="{% url 'pages:special_rates' %}"
+         data-home-url="{% url 'pages:welcome' %}"
+         data-user="{% if user.is_authenticated %}{% firstof user.get_full_name user.username %}{% endif %}"></div>
+  </main>
+
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button type="button" class="viewer-close" id="viewerClose" aria-label="Close photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14"/><path d="M19 5 5 19"/></svg></button>
+    <button type="button" class="viewer-prev" id="viewerPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <img id="viewerImg" alt="" />
+    <button type="button" class="viewer-next" id="viewerNext" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <div class="viewer-cap" id="viewerCap"></div>
+  </div>
+
+  <!-- ================= BOOKING FORM (opened by the Book now button) ================= -->
+  <section class="bk" id="booking" hidden aria-labelledby="bkTitle"
+           style="--bk-photo: url('{% static 'img/special-rates.jpg' %}')">
+    <form class="bk-card" id="bookingForm" novalidate data-submit-url="{% url 'book_room' %}" data-availability-url="{% url 'room_availability' %}"
+          data-logged-in="{% if user.is_authenticated %}1{% else %}0{% endif %}" data-login-url="{% url 'account_login' %}?next={% url 'rooms' %}">
+      {# The booking is saved by rooms.views.book_room. Only a signed-in guest who passed the email-code check is accepted (the server decides, not this page). The room is HELD, not confirmed, until staff verify the payment. #}
+      {% csrf_token %}
+      <input type="hidden" name="suite" id="bkSuiteInput">
+      <input type="hidden" name="reference" id="bkRefInput">
+      <input type="hidden" name="nights" id="bkNightsInput">
+      <input type="hidden" name="total_amount" id="bkTotalInput">
+      <input type="hidden" name="card_brand" id="bkBrandInput">
+      <input type="hidden" name="card_last4" id="bkLast4Input">
+
+      <button type="button" class="bk-back" id="bkBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+        <span>Back</span>
+      </button>
+
+      <header class="bk-head">
+        <h2 class="bk-title" id="bkTitle" tabindex="-1">Room &amp; Suites</h2>
+        <p class="bk-sub">Booking form <i class="bk-dot" aria-hidden="true"></i> <span id="bkStepName">Name details</span></p>
+        <span class="bk-rule" aria-hidden="true"></span>
+      </header>
+
+      <div class="bk-steps">
+
+        <!-- Step 1: name details -->
+        <div class="bk-step" data-step="name" data-name="Name details">
+          <div class="bk-cols">
+            <div class="bk-col">
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="last_name" data-v="name" autocomplete="family-name">
+                <span class="bk-label">Last name</span><small class="bk-err" hidden></small>
+              </label>
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="first_name" data-v="name" autocomplete="given-name">
+                <span class="bk-label">First name</span><small class="bk-err" hidden></small>
+              </label>
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="middle_name" data-v="name" data-optional autocomplete="additional-name">
+                <span class="bk-label">Middle name</span><small class="bk-err" hidden></small>
+              </label>
+            </div>
+            <div class="bk-col">
+              <label class="bk-field">
+                <input class="bk-input" type="tel" name="phone" data-v="phone" autocomplete="tel">
+                <span class="bk-label">Phone number</span><small class="bk-err" hidden></small>
+              </label>
+              <label class="bk-field">
+                <input class="bk-input" type="email" name="email" data-v="email" autocomplete="email"{% if user.is_authenticated and user.email %} value="{{ user.email }}" readonly title="Your receipt is sent to the email of your account"{% endif %}>
+                <span class="bk-label">Email account</span><small class="bk-err" hidden></small>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: address details -->
+        <div class="bk-step" data-step="address" data-name="Address details" hidden>
+          <div class="bk-cols">
+            <div class="bk-col">
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="house_number" data-v="house" maxlength="12" autocomplete="off">
+                <span class="bk-label">House number</span><small class="bk-err" hidden></small>
+              </label>
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="street_name" data-v="text" autocomplete="address-line1">
+                <span class="bk-label">Street name</span><small class="bk-err" hidden></small>
+              </label>
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="city" data-v="text" autocomplete="address-level2">
+                <span class="bk-label">City / Municipality</span><small class="bk-err" hidden></small>
+              </label>
+            </div>
+            <div class="bk-col">
+              <label class="bk-field">
+                <input class="bk-input" type="text" name="zip" data-v="zip" inputmode="numeric" maxlength="4" autocomplete="postal-code">
+                <span class="bk-label">Zip code</span><small class="bk-err" hidden></small>
+              </label>
+              <div class="bk-field" data-group="adults">
+                <div class="bk-adults bk-group" role="radiogroup" aria-label="Number of adults">
+                  <label class="bk-tile"><input type="radio" name="adults" value="1"><span>1</span></label>
+                  <label class="bk-tile"><input type="radio" name="adults" value="2"><span>2</span></label>
+                  <label class="bk-tile"><input type="radio" name="adults" value="3"><span>3</span></label>
+                  <label class="bk-tile"><input type="radio" name="adults" value="4"><span>4</span></label>
+                </div>
+                <span class="bk-label">Number of adults</span><small class="bk-err" hidden></small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: check-in / check-out -->
+        <div class="bk-step" data-step="dates" data-name="Check in date" hidden>
+          <div class="bk-dates">
+            <label class="bk-field">
+              <select class="bk-input" name="check_in_time" data-v="time"><option value="">Select time</option></select>
+              <span class="bk-label">Check in time</span><small class="bk-err" hidden></small>
+            </label>
+            <label class="bk-field">
+              <input class="bk-input" type="date" name="check_in_date" id="bkCheckIn" data-v="date-in">
+              <span class="bk-label">Check in date</span><small class="bk-err" hidden></small>
+            </label>
+            <label class="bk-field">
+              <select class="bk-input" name="check_out_time" data-v="time"><option value="">Select time</option></select>
+              <span class="bk-label">Check out time</span><small class="bk-err" hidden></small>
+            </label>
+            <label class="bk-field">
+              <input class="bk-input" type="date" name="check_out_date" id="bkCheckOut" data-v="date-out">
+              <span class="bk-label">Check out date</span><small class="bk-err" hidden></small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dining steps (breakfast / dinner pick + form) are added by rooms.js right before this step -->
+
+        <!-- Step 4: guest request -->
+        <div class="bk-step" data-step="request" data-name="Guest request" hidden>
+          <label class="bk-field">
+            <textarea class="bk-input bk-textarea" name="guest_request" data-v="note" data-optional maxlength="500"></textarea>
+            <span class="bk-label">Guest request</span><small class="bk-err" hidden></small>
+          </label>
+        </div>
+
+        <!-- Step 5: payment method -->
+        <div class="bk-step" data-step="payment" data-name="Payment" data-title="Payment method" hidden>
+          <p class="bk-total" id="bkTotal" hidden></p>
+          <p class="bk-note">Your room is held for a short time while our staff verify your payment. The booking is confirmed once the payment is verified; if it is not verified in time, the room is released.</p>
+          <div class="bk-field">
+            <div class="bk-pay-grid bk-group" role="radiogroup" aria-label="Payment method">
+              <label class="bk-pay"><input type="radio" name="payment" value="GCash"><span class="bk-pay-card has-logo"><img src="{% static 'img/pay-gcash.png' %}" alt="GCash"></span></label>
+              <label class="bk-pay"><input type="radio" name="payment" value="Maya"><span class="bk-pay-card has-logo"><img src="{% static 'img/pay-maya.png' %}" alt="Maya"></span></label>
+              <label class="bk-pay"><input type="radio" name="payment" value="Visa"><span class="bk-pay-card has-logo"><img src="{% static 'img//pay-visa.png' %}" alt="Visa"></span></label>
+              <label class="bk-pay"><input type="radio" name="payment" value="Bank Transfer"><span class="bk-pay-card">Bank Transfer</span></label>
+              <label class="bk-pay"><input type="radio" name="payment" value="Apple Pay"><span class="bk-pay-card has-logo"><img src="{% static 'img/pay-applepay.png' %}" alt="Apple Pay"></span></label>
+              <label class="bk-pay"><input type="radio" name="payment" value="Mastercard"><span class="bk-pay-card has-logo"><img src="{% static 'img/pay-mastercard.png' %}" alt="Mastercard"></span></label>
+            </div>
+            <small class="bk-err" hidden></small>
+          </div>
+        </div>
+
+        <!-- Step 6: payment details. rooms.js shows ONE of these panels depending on the method chosen:
+             GCash / Maya / Apple Pay -> QR code   |   Visa / Mastercard -> card form   |   Bank Transfer -> bank details + reference -->
+        <div class="bk-step" data-step="paydetails" data-name="Payment details" hidden>
+          <div class="bk-panel" data-panel="qr" hidden>
+            <div class="bk-qr-wrap">
+              <div class="bk-qr">
+                <img id="bkQrImg" alt="QR code to pay" hidden>
+                <span class="bk-qr-missing" id="bkQrMissing" hidden>Put your merchant QR image in<br><b>static/img/qr/</b></span>
+              </div>
+              <div class="bk-qr-info">
+                <p class="bk-qr-how" id="bkQrHow"></p>
+                <p class="bk-amount" id="bkQrAmount"></p>
+                <p class="bk-ref">Reference no. <b id="bkQrRef"></b></p>
+                <p class="bk-note">Enter the exact amount and put the reference number in the message / notes if the app asks. Press <b>I&rsquo;ve paid</b> after the payment goes through.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bk-panel" data-panel="card" hidden>
+            <div class="bk-cols">
+              <div class="bk-col">
+                <label class="bk-field"><input class="bk-input" type="text" id="bkCardName" data-v="name" autocomplete="cc-name">
+                  <span class="bk-label">Name on card</span><small class="bk-err" hidden></small></label>
+                <label class="bk-field"><input class="bk-input" type="text" id="bkCardNo" data-v="card" inputmode="numeric" maxlength="23" autocomplete="cc-number" placeholder="0000 0000 0000 0000">
+                  <span class="bk-label">Card number</span><small class="bk-err" hidden></small></label>
+              </div>
+              <div class="bk-col">
+                <div class="bk-cardrow">
+                  <label class="bk-field"><input class="bk-input" type="text" id="bkCardExp" data-v="expiry" inputmode="numeric" maxlength="5" autocomplete="cc-exp" placeholder="MM/YY">
+                    <span class="bk-label">Expiry</span><small class="bk-err" hidden></small></label>
+                  <label class="bk-field"><input class="bk-input" type="password" id="bkCardCvv" data-v="cvv" inputmode="numeric" maxlength="3" autocomplete="cc-csc" placeholder="123">
+                    <span class="bk-label">CVV</span><small class="bk-err" hidden></small></label>
+                </div>
+                <p class="bk-amount" id="bkCardAmount"></p>
+                <p class="bk-note">Your card number and CVV are never saved or sent with the booking &ndash; only the card type and the last 4 digits appear on the receipt.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bk-panel" data-panel="bank" hidden>
+            <div class="bk-cols">
+              <div class="bk-col">
+                <dl class="bk-bank" id="bkBankDetails"></dl>
+                <p class="bk-amount" id="bkBankAmount"></p>
+                <p class="bk-ref">Reference no. <b id="bkBankRef"></b></p>
+              </div>
+              <div class="bk-col">
+                <label class="bk-field"><input class="bk-input" type="text" name="bank_sender" data-v="name" autocomplete="off">
+                  <span class="bk-label">Account name of sender</span><small class="bk-err" hidden></small></label>
+                <label class="bk-field"><input class="bk-input" type="text" name="bank_ref" data-v="ref" autocomplete="off">
+                  <span class="bk-label">Bank transaction reference no.</span><small class="bk-err" hidden></small></label>
+                <p class="bk-note">Transfer the amount first, then enter the reference number shown on your bank receipt.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Done / receipt -->
+        <div class="bk-step" data-step="done" data-name="Receipt" data-title="Booking received" hidden>
+          <div class="bk-success">
+            <span class="bk-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <p class="bk-done-text" id="bkDoneText"></p>
+          </div>
+          <dl class="bk-summary" id="bkSummary"></dl>
+        </div>
+      </div>
+
+      <p class="bk-error" id="bkError" role="alert" hidden></p>
+
+      <div class="bk-footer">
+        <button type="button" class="bk-skip" id="bkSkip" hidden>Skip dining</button>
+        <a class="bk-skip" id="bkHome" href="{% url 'pages:welcome' %}" hidden>Go to home</a>
+        <button type="button" class="bk-confirm" id="bkNext">Confirm</button>
+      </div>
+    </form>
+  </section>
+
+  {{ pricing|json_script:"ov-pricing" }}
+  <script src="{% static 'js/rooms.js' %}?v=8" defer></script>
+</body>
+</html>

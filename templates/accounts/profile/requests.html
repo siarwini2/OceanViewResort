@@ -1,0 +1,47 @@
+{% extends "accounts/profile/profile_base.html" %}
+
+{% block title %}My Requests{% endblock %}
+
+{% block content %}
+    <section class="pf-card pf-card--tall" aria-labelledby="rq-title">
+      <h1 class="pf-heading" id="rq-title">My Requests</h1>
+
+      <h2 class="rq-sub">Room bookings</h2>
+      <ul class="rq-list">
+        {% for item in bookings %}
+        <li class="rq-item rq-{{ item.tone }}">
+          <div class="rq-top">
+            <span class="rq-title">{{ item.title }}</span>
+            <span class="rq-pill">{{ item.status }}</span>
+          </div>
+          <p class="rq-meta">{{ item.code }} &middot; {{ item.when }}</p>
+          {% if item.reason %}<p class="rq-reason">{% if item.tone == "bad" %}<strong>Why:</strong> {% endif %}{{ item.reason }}</p>{% endif %}
+          {% if item.tone == "bad" %}<a class="rq-again" href="{% url 'rooms' %}">Book a room again</a>{% endif %}
+        </li>
+        {% empty %}
+        <li class="rq-empty">No room bookings yet.</li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="rq-sub">Special rates</h2>
+      <ul class="rq-list">
+        {% for item in rates %}
+        <li class="rq-item rq-{{ item.tone }}">
+          <div class="rq-top">
+            <span class="rq-title">{{ item.title }}</span>
+            <span class="rq-pill">{{ item.status }}</span>
+          </div>
+          <p class="rq-meta">{{ item.code }} &middot; {{ item.when }}</p>
+          {% if item.reason %}<p class="rq-reason">{% if item.tone == "bad" %}<strong>Why:</strong> {% endif %}{{ item.reason }}</p>{% endif %}
+          {% if item.tone == "bad" %}<a class="rq-again" href="{% url 'pages:special_rates' %}">Send a new request</a>{% endif %}
+        </li>
+        {% empty %}
+        <li class="rq-empty">No special rate requests yet.</li>
+        {% endfor %}
+      </ul>
+
+      <a class="pf-btn pf-back" href="{% url 'accounts:profile' %}" aria-label="Back to Profile">
+        <svg viewBox="0 0 48 16" aria-hidden="true"><path d="M47 8H2M9 1 2 8l7 7"/></svg>
+      </a>
+    </section>
+{% endblock %}

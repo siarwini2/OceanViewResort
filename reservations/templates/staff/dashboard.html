@@ -1,0 +1,158 @@
+{% extends "staff/base.html" %}
+{% load staff_extras %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>Dashboard</h1>
+  <p class="st-date">{{ today|date:"l, F j, Y" }}</p>
+</div>
+
+<section class="st-stats" aria-label="Overview">
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Today's arrivals</span><span class="ov-badge">Today</span></header>
+    <p class="ov-figure">{{ arrivals|length }}</p>
+    <p class="ov-foot">{{ departures|length }} departing today</p>
+  </article>
+
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Available rooms</span><span class="ov-badge">Ready</span></header>
+    <p class="ov-figure">{{ stats.available }}</p>
+    <p class="ov-foot ov-plain">of {{ stats.total }} rooms</p>
+  </article>
+
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Occupied rooms</span><span class="ov-badge st-badge-info">In house</span></header>
+    <p class="ov-figure">{{ stats.occupied }}</p>
+    <p class="ov-foot ov-plain">{{ stats.cleaning }} cleaning, {{ stats.maintenance }} maintenance</p>
+  </article>
+
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Pending bookings</span><span class="ov-badge st-badge-warn">Needs action</span></header>
+    <p class="ov-figure">{{ pending_count }}</p>
+    <p class="ov-foot"><a href="{% url 'staff:reservations' %}?status=pending">Review bookings</a></p>
+  </article>
+</section>
+
+<div class="st-grid">
+  <div class="st-col">
+
+    <section class="st-card">
+      <h2>Today's reservations</h2>
+      <div class="st-sub">Arriving today</div>
+      {% if arrivals %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>Guest</th><th>Suite</th><th>Stay</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+          <tbody>
+          {% for r in arrivals %}
+            <tr>
+              <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }}</span></td>
+              <td>{{ r.get_suite_display }}</td>
+              <td>{{ r.check_in|date:"M j" }} &ndash; {{ r.check_out|date:"M j" }}<span class="st-dim">{{ r.nights }} night{{ r.nights|pluralize }}</span></td>
+              <td><span class="st-pill st-{{ r.tone }}">{{ r.get_status_display }}</span></td>
+              <td><span class="st-pill st-{{ r.payment_tone }}">{{ r.payment_label }}</span></td>
+              <td class="st-right"><a class="st-btn st-btn--ghost" href="{% url 'staff:reservation_detail' r.pk %}">Open</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="st-empty">No arrivals today.</p>
+      {% endif %}
+
+      <div class="st-sub">Departing today</div>
+      {% if departures %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>Guest</th><th>Room</th><th>Balance</th><th></th></tr></thead>
+          <tbody>
+          {% for r in departures %}
+            <tr>
+              <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }}</span></td>
+              <td>{% if r.room %}Room {{ r.room.number }}{% else %}&ndash;{% endif %}</td>
+              <td>{% if r.balance %}<span class="st-pill st-bad">{{ r.balance|peso }} due</span>{% else %}<span class="st-pill st-ok">Settled</span>{% endif %}</td>
+              <td class="st-right"><a class="st-btn st-btn--ghost" href="{% url 'staff:front_desk' %}">Front desk</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="st-empty">No departures today.</p>
+      {% endif %}
+    </section>
+
+    <section class="st-card">
+      <h2>Pending bookings</h2>
+      {% if pending_list %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>Guest</th><th>Suite</th><th>Stay</th><th>Guests</th><th></th></tr></thead>
+          <tbody>
+          {% for r in pending_list %}
+            <tr>
+              <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }}</span></td>
+              <td>{{ r.get_suite_display }}</td>
+              <td>{{ r.check_in|date:"M j" }} &ndash; {{ r.check_out|date:"M j" }}</td>
+              <td>{{ r.guests }}</td>
+              <td class="st-right st-actions">
+                <form method="post" action="{% url 'staff:reservation_confirm' r.pk %}">{% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <button class="st-btn st-btn--ok" type="submit">Confirm</button>
+                </form>
+                <form method="post" action="{% url 'staff:reservation_reject' r.pk %}" data-prompt="Reason for rejecting (optional)">{% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <input type="hidden" name="reason" value="" />
+                  <button class="st-btn st-btn--bad" type="submit">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pending_count > 6 %}<p class="st-more"><a href="{% url 'staff:reservations' %}?status=pending">See all {{ pending_count }} pending bookings</a></p>{% endif %}
+      {% else %}
+      <p class="st-empty">No bookings are waiting for you.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="st-col">
+    <section class="st-card">
+      <h2>Rooms right now</h2>
+      <div class="st-body">
+        <div class="st-legend">
+          <span><i class="st-dot st-ok"></i>Available {{ stats.available }}</span>
+          <span><i class="st-dot st-info"></i>Occupied {{ stats.occupied }}</span>
+          <span><i class="st-dot st-warn"></i>Cleaning {{ stats.cleaning }}</span>
+          <span><i class="st-dot st-bad"></i>Maintenance {{ stats.maintenance }}</span>
+        </div>
+        <ul class="st-suites">
+          {% for s in suites %}
+          <li>
+            <div class="st-suite-top"><strong>{{ s.label }}</strong><span>{{ s.available }} of {{ s.total }} available</span></div>
+            <div class="ov-bar" aria-hidden="true"><span style="width: {{ s.pct }}%"></span></div>
+            <p class="st-dim">{{ s.occupied }} occupied{% if s.other %}, {{ s.other }} unavailable{% endif %}</p>
+          </li>
+          {% empty %}
+          <li class="st-empty">No rooms yet. Run <code>python manage.py seed_hotel</code>.</li>
+          {% endfor %}
+        </ul>
+        <a class="st-btn st-btn--ghost st-wide" href="{% url 'staff:rooms' %}">Manage rooms</a>
+      </div>
+    </section>
+
+    <section class="st-card">
+      <h2>In house</h2>
+      <div class="st-body">
+        <p class="st-big">{{ in_house }}</p>
+        <p class="st-dim">guest reservation{{ in_house|pluralize }} currently checked in</p>
+        <a class="st-btn st-btn--ghost st-wide" href="{% url 'staff:front_desk' %}">Open front desk</a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

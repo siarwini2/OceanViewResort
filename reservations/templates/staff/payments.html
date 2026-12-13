@@ -1,0 +1,165 @@
+{% extends "staff/base.html" %}
+{% load staff_extras %}
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<div class="st-head">
+  <h1>Payments</h1>
+  <a class="st-btn st-btn--ghost" href="{% url 'staff:payment_monitor' %}">Payment monitoring</a>
+</div>
+
+<section class="st-stats" aria-label="Payment overview">
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">To verify</span><span class="ov-badge st-badge-warn">GCash / Maya</span></header>
+    <p class="ov-figure">{{ verify_queue|length }}</p>
+    <p class="ov-foot ov-plain">{{ verify_total|peso }} waiting</p>
+  </article>
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Verified today</span><span class="ov-badge">Today</span></header>
+    <p class="ov-figure st-figure-sm">{{ verified_today_total|peso }}</p>
+    <p class="ov-foot ov-plain">{{ verified_today_count }} payment{{ verified_today_count|pluralize }}</p>
+  </article>
+  <article class="ov-card ov-stat">
+    <header><span class="ov-label">Outstanding balance</span><span class="ov-badge st-badge-info">All stays</span></header>
+    <p class="ov-figure st-figure-sm">{{ outstanding|peso }}</p>
+    <p class="ov-foot ov-plain">Not yet paid</p>
+  </article>
+</section>
+
+<div class="st-grid">
+  <div class="st-col">
+
+    <section class="st-card">
+      <h2>Verify online payments</h2>
+      {% if verify_queue %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>Reservation</th><th>Method</th><th>Reference no.</th><th>Amount</th><th class="st-right">Decision</th></tr></thead>
+          <tbody>
+          {% for p in verify_queue %}
+            <tr>
+              <td><a class="st-strong" href="{% url 'staff:reservation_detail' p.reservation.pk %}">{{ p.reservation.guest_name }}</a><span class="st-dim">{{ p.reservation.code }} &middot; sent {{ p.created_at|date:"M j, g:i A" }}</span></td>
+              <td><span class="st-pill st-info">{{ p.get_method_display }}</span></td>
+              <td><code>{{ p.reference }}</code></td>
+              <td class="st-strong">{{ p.amount|peso }}</td>
+              <td class="st-right st-actions">
+                <form method="post" action="{% url 'staff:payment_verify' p.pk %}" data-confirm="Mark {{ p.amount|peso }} as received?">{% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <button class="st-btn st-btn--ok" type="submit">Verify</button>
+                </form>
+                <form method="post" action="{% url 'staff:payment_reject' p.pk %}" data-prompt="Why is this payment rejected?">{% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <input type="hidden" name="reason" value="" />
+                  <button class="st-btn st-btn--bad" type="submit">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="st-more">Check the reference number and amount in the GCash / Maya app (or the bank) before you verify.</p>
+      {% else %}
+      <p class="st-empty">Nothing to verify right now.</p>
+      {% endif %}
+    </section>
+
+    <section class="st-card">
+      <h2>Payment status</h2>
+      <div class="st-toolbar">
+        <nav class="st-chips st-chips--soft" aria-label="Filter by payment status">
+          <a class="st-chip{% if show == 'all' %} is-current{% endif %}" href="?show=all{% if q %}&amp;q={{ q|urlencode }}{% endif %}">All</a>
+          <a class="st-chip{% if show == 'unpaid' %} is-current{% endif %}" href="?show=unpaid{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Unpaid</a>
+          <a class="st-chip{% if show == 'partial' %} is-current{% endif %}" href="?show=partial{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Partial</a>
+          <a class="st-chip{% if show == 'paid' %} is-current{% endif %}" href="?show=paid{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Paid</a>
+        </nav>
+        <form class="st-filter" method="get">
+          <input type="hidden" name="show" value="{{ show }}" />
+          <input type="search" name="q" value="{{ q }}" placeholder="Guest or code" aria-label="Search" />
+          <button class="st-btn" type="submit">Search</button>
+        </form>
+      </div>
+      {% if table %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>Guest</th><th>Stay</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for r in table %}
+            <tr>
+              <td><a class="st-strong" href="{% url 'staff:reservation_detail' r.pk %}">{{ r.guest_name }}</a><span class="st-dim">{{ r.code }}</span></td>
+              <td>{{ r.check_in|date:"M j" }} &ndash; {{ r.check_out|date:"M j" }}<span class="st-dim">{{ r.get_status_display }}</span></td>
+              <td>{{ r.total|peso }}</td>
+              <td>{{ r.amount_paid|peso }}{% if r.amount_pending %}<span class="st-dim">+ {{ r.amount_pending|peso }} to verify</span>{% endif %}</td>
+              <td class="st-strong">{{ r.balance|peso }}</td>
+              <td><span class="st-pill st-{{ r.payment_tone }}">{{ r.payment_label }}</span></td>
+              <td class="st-right">{% if r.balance and r.status != "checked_out" %}<a class="st-btn st-btn--ghost" href="?reservation={{ r.pk }}#record">Record</a>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="st-empty">No reservations match.</p>
+      {% endif %}
+    </section>
+
+    <section class="st-card">
+      <h2>Recent payments</h2>
+      {% if recent %}
+      <div class="st-scroll">
+        <table class="st-table">
+          <thead><tr><th>When</th><th>Guest</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for p in recent %}
+            <tr>
+              <td>{{ p.created_at|date:"M j, g:i A" }}</td>
+              <td><a href="{% url 'staff:reservation_detail' p.reservation.pk %}">{{ p.reservation.guest_name }}</a><span class="st-dim">{{ p.reservation.code }}</span></td>
+              <td>{{ p.get_method_display }}{% if p.reference %}<span class="st-dim">{{ p.reference }}</span>{% endif %}</td>
+              <td class="st-strong">{{ p.amount|peso }}</td>
+              <td><span class="st-pill st-{{ p.tone }}">{{ p.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="st-empty">No payments yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="st-col">
+    <section class="st-card" id="record">
+      <h2>Record a payment</h2>
+      <div class="st-body">
+        <form class="st-stackform" method="post" action="{% url 'staff:payment_record' %}">{% csrf_token %}
+          <label for="reservation">Reservation</label>
+          <select id="reservation" name="reservation" required>
+            <option value="">Choose a guest</option>
+            {% for r in pickable %}<option value="{{ r.pk }}"{% if pick == r.pk|stringformat:"s" %} selected{% endif %}>{{ r.guest_name }} ({{ r.code }})</option>{% endfor %}
+          </select>
+
+          <label for="method">Method</label>
+          <select id="method" name="method" required>
+            {% for value, label in methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select>
+
+          <label for="amount">Amount (PHP)</label>
+          <input id="amount" type="number" name="amount" min="1" step="0.01" inputmode="decimal" required />
+
+          <label for="reference">Reference number <span class="st-dim">(needed for GCash / Maya)</span></label>
+          <input id="reference" type="text" name="reference" maxlength="60" autocomplete="off" />
+
+          <label for="note">Note</label>
+          <input id="note" type="text" name="note" maxlength="255" />
+
+          <label class="st-check"><input type="checkbox" name="verified" value="1" /> I already checked this in the GCash / Maya app</label>
+
+          <button class="st-btn st-wide" type="submit">Record payment</button>
+        </form>
+        <p class="st-dim">Cash and card payments are marked verified right away. GCash and Maya stay pending until you verify them, unless you tick the box above.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
